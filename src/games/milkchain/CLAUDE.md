@@ -23,9 +23,11 @@ Tapsi misses it, lays the head on Mama's breast and hears her heart, and Mama an
 - `milkChain.ts` also holds `SHORT_PAGES`, the pages of the short version in the long story's order (`MILK_CHAIN_SHORT`
   by `shortOf`, the same pictures, translations and recordings); `shortOf` and `minutesOf` (about how long a story takes
   read aloud) live in `src/lib/storyPages.ts`, shared by every chapter book.
-- `MilkChainGame.tsx` is the book: one line per story and in it its versions (the long story whole and short
+- `book.ts` is the book: one line per story and in it its versions (the long story whole and short
   here, „Mit Abschiedsfest“ from `src/games/milkgoodbye/story.ts`, „Nachts abstillen“ from `src/games/nightmilk/story.ts`),
-  handed to `storyBook` and `StoryBookGame` of `src/components/StoryChoice.tsx` – the choice every chapter book opens on
+  made by `storyBook` of `src/lib/storyBook.ts`, and `MilkChainGame.tsx` only hands it to `StoryBookGame` of
+  `src/components/StoryChoice.tsx`; every chapter book keeps its stories in a `book.ts` so, which the shelf's menu reads
+  for each story's cover and size without loading the game (`src/components/partFacts.ts`, December 2026) – the choice every chapter book opens on
   since 23 November 2026 (Schnullerfee, Kita-Start, Haare waschen, Fläschchen stoppen and Bett too; a change there
   reaches all). It opens on the choice (`?seite=inhalt`, `DevTag` `A0`): one big line per story – its
   picture, what it is for (`*_KIND`) and its title small under it where it differs – and a paper slip per version to start it („Ganze

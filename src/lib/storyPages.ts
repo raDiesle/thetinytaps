@@ -1,4 +1,5 @@
 import type { StoryChapter, StoryPage } from "@/components/ChapterBook";
+import { PROD } from "@/lib/buildInfo";
 
 // What the chapter books' choice shows of each story and version (`StoryChoice.tsx`): its short version made of its own
 // pages, and about how long it takes. Kept apart from the components, so a story's data and its tests can use it
@@ -30,3 +31,13 @@ export function minutesOf(pages: StoryPage[]): number {
 const LOOK_SECONDS = 8;
 /** Seconds a word takes read slowly to a small child. */
 const SECONDS_PER_WORD = 0.45;
+
+/**
+ * The chapters as players read them: in the built site a page whose picture isn't made yet is left out, and a chapter
+ * left without pages with it, so a story waiting for pictures never shows an empty one (user request, November 2026);
+ * with `all` (the dev server) every page stays and the missing ones show their placeholder.
+ */
+export function withPictures(chapters: StoryChapter[], pictureOf: (id: string) => string | undefined, all = !PROD): StoryChapter[] {
+  if (all) return chapters;
+  return chapters.map((chapter) => ({ ...chapter, pages: chapter.pages.filter((page) => pictureOf(page.id)) })).filter((chapter) => chapter.pages.length > 0);
+}

@@ -2,6 +2,7 @@ import "./siteSearch.css";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageCornerArt } from "@/components/PageCornerArt";
+import { type FactOf, type PartFact, usePartFacts } from "@/components/partFacts";
 import { type SortOf, sortRuns, usePartSorts } from "@/components/partSorts";
 import { MENU_LABEL, SEARCH_LABEL, SearchGlass, searchAddress } from "@/components/SiteSearch";
 import { NAMED_GAMES, useLevelNames } from "@/components/trophyNames";
@@ -12,7 +13,7 @@ import type { BackVisit } from "@/lib/goBack";
 import { useAppLanguage, useT } from "@/lib/language";
 import { useSeoWords } from "@/lib/seoText";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
-import { levelEntries, type MapSection, pageEntries, type SearchEntry, search, siteMap } from "@/lib/siteSearch";
+import { gameOf, levelEntries, type MapSection, pageEntries, type SearchEntry, search, siteMap } from "@/lib/siteSearch";
 
 /**
  * The menu over the whole screen (opened from the sign on the shelf, SiteSearch.tsx), a second way to everything besides
@@ -31,6 +32,7 @@ export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => voi
   const [query, setQuery] = useState(initialQuery);
   const levelName = useLevelNames(NAMED_GAMES, language.id);
   const sortOf = usePartSorts(language.id);
+  const factOf = usePartFacts(language.id);
   // The pages are found by their texts for search engines, loaded with the sheet; after a switch of language the new
   // language's come a moment later and the sheet draws again (seoText.ts).
   useSeoWords("/", language.id);
@@ -120,13 +122,13 @@ export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => voi
                 ru: "Всё сразу – нажмите, чтобы открыть. Или введите вверху, что вы ищете, например прививка, пожарная машина, соска, злость или купание.",
               })}
             </p>
-            <SiteMap sections={siteMap(entries, language.id)} figure={figure} open={open} sortOf={sortOf} />
+            <SiteMap sections={siteMap(entries, language.id)} figure={figure} open={open} sortOf={sortOf} factOf={factOf} />
           </>
         ) : results.length ? (
           <ul className="search-results">
             {results.map((entry) => (
               <li key={entry.path}>
-                <Result entry={entry} figure={figure} open={open} />
+                <Result entry={entry} figure={figure} open={open} fact={factOf(gameOf(entry.path), entry.path)} />
               </li>
             ))}
           </ul>
@@ -151,15 +153,18 @@ export function SearchSheet({ onClose, initialQuery = "" }: { onClose: () => voi
 /** What opens a page or level from the sheet: its link's click, which comes back to the search (`go` above). */
 type Opener = (path: string) => (e: MouseEvent<HTMLAnchorElement>) => void;
 
-/** A result, or a game in the map: its picture, its name, the game or book it is in and one sentence for grown-ups. */
-function Result({ entry, figure, open }: { entry: SearchEntry; figure: ReturnType<typeof useFigure>; open: Opener }) {
-  const picture = pagePicture(entry.path, figure);
+/**
+ * A result, or a game in the map: its picture, its name, the game or book it is in and one sentence for grown-ups; a
+ * story found shows its own picture and size as its game's menu does (`fact`).
+ */
+function Result({ entry, figure, open, fact }: { entry: SearchEntry; figure: ReturnType<typeof useFigure>; open: Opener; fact?: PartFact }) {
+  const picture = fact?.picture ?? pagePicture(entry.path, figure);
   return (
     <Link to={entry.path} className="search-result" onClick={open(entry.path)} {...loadOnIntent(entry.path)}>
       <span className="search-picture">{picture && <img src={picture} alt="" loading="lazy" decoding="async" />}</span>
       <span className="search-words">
         <span className="search-name">{entry.name}</span>
-        {entry.where && <span className="search-where">{entry.where}</span>}
+        {(entry.where || fact?.size) && <span className="search-where">{[entry.where, fact?.size].filter(Boolean).join(" · ")}</span>}
         {entry.about && <span className="search-about">{entry.about}</span>}
       </span>
     </Link>
@@ -173,7 +178,19 @@ function Result({ entry, figure, open }: { entry: SearchEntry; figure: ReturnTyp
  * as on the game's start screen (user request, 21 December 2026: bigger pictures and words, „ähnlich wie in den
  * jeweiligen Menüs, also auch die Kategorien“).
  */
-function SiteMap({ sections, figure, open, sortOf }: { sections: MapSection[]; figure: ReturnType<typeof useFigure>; open: Opener; sortOf: SortOf }) {
+function SiteMap({
+  sections,
+  figure,
+  open,
+  sortOf,
+  factOf,
+}: {
+  sections: MapSection[];
+  figure: ReturnType<typeof useFigure>;
+  open: Opener;
+  sortOf: SortOf;
+  factOf: FactOf;
+}) {
   return (
     <nav className="search-map">
       {sections.map((section) => (
@@ -191,7 +208,7 @@ function SiteMap({ sections, figure, open, sortOf }: { sections: MapSection[]; f
             {section.games.map(({ entry, parts }) => (
               <li key={entry.path} className={parts.length ? "search-map-game with-parts" : "search-map-game"} data-map-path={entry.path}>
                 <Result entry={{ ...entry, where: undefined }} figure={figure} open={open} />
-                {parts.length > 0 && <Parts game={entry.path} parts={parts} figure={figure} open={open} sortOf={sortOf} />}
+                {parts.length > 0 && <Parts game={entry.path} parts={parts} figure={figure} open={open} sortOf={sortOf} factOf={factOf} />}
               </li>
             ))}
           </ul>
@@ -204,14 +221,14 @@ function SiteMap({ sections, figure, open, sortOf }: { sections: MapSection[]; f
 /** A run of a game's parts under one sort's name (`sortRuns`); a game without sorts has one run without a name. */
 interface SortRun {
   name?: string;
-  parts: { entry: SearchEntry; picture?: string }[];
+  parts: { entry: SearchEntry; picture?: string; size?: string }[];
 }
 
 /**
  * A game's levels, stories or parts in the map, as its menu shows them: a picture card each – the picture taped on with
- * its name on a band of paper across its foot –, in its menu's sorts. Where none has a picture of its own (the Timer's
- * pictures are drawn live, a story's short version shows its book), only their names, as slips: the game's picture again
- * and again said nothing.
+ * its name on a band of paper across its foot –, in its menu's sorts, and on a story its size as its menu tells it (a
+ * chapter book's pictures and minutes, an Everyday Story's pages; `partFacts.ts`, user request, 22 December 2026). Where
+ * none has a picture of its own, only their names, as slips: the game's picture again and again said nothing.
  */
 function Parts({
   game,
@@ -219,17 +236,20 @@ function Parts({
   figure,
   open,
   sortOf,
+  factOf,
 }: {
   game: string;
   parts: SearchEntry[];
   figure: ReturnType<typeof useFigure>;
   open: Opener;
   sortOf: SortOf;
+  factOf: FactOf;
 }) {
   const own = pagePicture(game, figure);
   const pictured = parts.map((entry) => {
-    const picture = pagePicture(entry.path, figure);
-    return { entry, picture: picture === own ? undefined : picture };
+    const fact = factOf(game, entry.path);
+    const picture = fact?.picture ?? pagePicture(entry.path, figure);
+    return { entry, picture: picture === own ? undefined : picture, size: fact?.size };
   });
   const words = pictured.every((part) => !part.picture);
   const runs: SortRun[] = sortRuns(game, pictured, sortOf);
@@ -240,7 +260,7 @@ function Parts({
         <div key={run.name ?? r} className={run.name ? "search-map-sort" : "search-map-sort plain"}>
           {run.name && <h3 className="search-map-sort-name">{run.name}</h3>}
           <ul className={words ? "search-map-parts words" : "search-map-parts"}>
-            {run.parts.map(({ entry, picture }) => (
+            {run.parts.map(({ entry, picture, size }) => (
               <li key={entry.path}>
                 <Link to={entry.path} className="search-part" onClick={open(entry.path)} {...loadOnIntent(entry.path)}>
                   {!words && (
@@ -249,6 +269,7 @@ function Parts({
                       {(picture ?? own) && <img src={picture ?? own} alt="" loading="lazy" decoding="async" />}
                     </span>
                   )}
+                  {size && <span className="search-part-size">{size}</span>}
                   <span className="search-part-name">{entry.name}</span>
                 </Link>
               </li>

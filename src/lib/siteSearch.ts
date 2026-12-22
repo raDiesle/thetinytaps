@@ -213,6 +213,20 @@ export interface MapSection {
   games: MapGame[];
 }
 
+/** The game a page or level belongs to: the one whose address, or one of whose parts' addresses, starts it longest. */
+function gameUnder(path: string): string | undefined {
+  let best: { href: string; length: number } | undefined;
+  for (const game of CATEGORIES.flatMap((category) => category.games))
+    for (const href of [game.href, ...(game.volumes ?? []).map((volume) => volume.href)])
+      if (path.startsWith(href) && (!best || href.length > best.length)) best = { href: game.href, length: href.length };
+  return best?.href;
+}
+
+/** The game a page or level belongs to (`gameUnder`), or the one that also answers to its address (`Game.also`); else the page itself. */
+export function gameOf(path: string): string {
+  return gameUnder(path) ?? CATEGORIES.flatMap((category) => category.games).find((game) => game.also?.includes(path))?.href ?? path;
+}
+
 /**
  * Everything the search can open, as the shelf holds it (user request, 8 December 2026: „wie eine Sitemap in Hierarchie –
  * auch wenn man noch nichts eingetragen hat“): a group for each sign or book – the everyday helpers, the read-aloud
@@ -222,17 +236,9 @@ export interface MapSection {
 export function siteMap(entries: SearchEntry[], language: TargetLanguageId): MapSection[] {
   const byPath = new Map(entries.map((entry) => [entry.path, entry]));
   const games = CATEGORIES.flatMap((category) => category.games);
-  /** The game a page or level belongs to: the one whose address, or one of whose parts' addresses, starts it longest. */
-  const gameOf = (path: string) => {
-    let best: { href: string; length: number } | undefined;
-    for (const game of games)
-      for (const href of [game.href, ...(game.volumes ?? []).map((volume) => volume.href)])
-        if (path.startsWith(href) && (!best || href.length > best.length)) best = { href: game.href, length: href.length };
-    return best?.href;
-  };
   const parts = new Map<string, SearchEntry[]>();
   for (const entry of entries) {
-    const game = gameOf(entry.path);
+    const game = gameUnder(entry.path);
     if (!game || game === entry.path) continue;
     parts.set(game, [...(parts.get(game) ?? []), entry]);
   }

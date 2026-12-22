@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { TargetLanguageId } from "@/content/targetLanguages";
 import { loadTextsPart } from "@/content/texts";
-import { appLanguage, type Localized, pick } from "@/lib/language";
+import { appLanguage, type EnglishFirst, type Localized, pick } from "@/lib/language";
 
 /*
  * The name of the level a trophy was won in, for the plate on its plinth in the trophy room (TrophyMuseum): read from
@@ -47,7 +47,19 @@ const NAMERS: Record<string, () => Promise<Namer>> = {
       return picture && pick(picture.name, language);
     }),
   "/gefuehle/": () => import("@/games/feelings/groups").then(({ GROUPS }) => feelingsNamer(GROUPS)),
-  "/wie-gehts-dir/": () => import("@/games/feelings/groups").then(({ GROUPS }) => feelingsNamer(GROUPS)),
+  // Its two cards, the feeling and what the child needs, by their games' names as its menu shows them.
+  "/wie-gehts-dir/": () =>
+    Promise.all([import("@/games/feelings/groups"), import("@/games/feelings/names"), import("@/games/feelings/needs")]).then(
+      ([{ GROUPS }, { MOOD_TITLE }, { NEEDS_TITLE }]) =>
+        (level, language) =>
+          level === "gefuehl" ? pick(MOOD_TITLE, language) : level === "brauche" ? pick(NEEDS_TITLE, language) : feelingsNamer(GROUPS)(level, language),
+    ),
+  // Its three ways, as its menu's cards name them: the song, read aloud, the poster.
+  "/mutmach-saetze/": () =>
+    import("@/games/encourage/content").then(({ MODE_SONG, MODE_READ, MODE_POSTER }) => {
+      const names: Record<string, EnglishFirst> = { lied: MODE_SONG, vorlesen: MODE_READ, poster: MODE_POSTER };
+      return (level, language) => names[level] && pick(names[level], language);
+    }),
   "/was-ist-passiert/": async () => (level, language) => numbered(level, "runde-", ROUND, language),
   // The book Abstillen's other stories give trophies of their own: the night story level „nachts“, „Three More Sleeps“
   // level „abschied“ (its short version shares the long story's trophy).

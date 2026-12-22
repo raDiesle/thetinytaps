@@ -29,7 +29,7 @@ const BOOKS: {
 }[] = [
   {
     href: "/schnullerfee/",
-    file: "src/games/pacifierstory/PacifierStoryGame.tsx",
+    file: "src/games/pacifierstory/book.ts",
     story: PACIFIER_STORY,
     short: PACIFIER_STORY_SHORT,
     ids: PACIFIER_SHORT_PAGES,
@@ -39,7 +39,7 @@ const BOOKS: {
   {
     href: "/schnullerfee/baum/",
     book: "/schnullerfee/",
-    file: "src/games/pacifierstory/PacifierStoryGame.tsx",
+    file: "src/games/pacifierstory/book.ts",
     story: TREE_STORY,
     short: TREE_STORY_SHORT,
     ids: TREE_SHORT_PAGES,
@@ -48,7 +48,7 @@ const BOOKS: {
   },
   {
     href: "/kita/",
-    file: "src/games/kitastory/KitaStoryGame.tsx",
+    file: "src/games/kitastory/book.ts",
     story: KITA_STORY,
     short: KITA_STORY_SHORT,
     ids: KITA_SHORT_PAGES,
@@ -58,7 +58,7 @@ const BOOKS: {
   {
     href: "/kita/tagesmutter/",
     book: "/kita/",
-    file: "src/games/kitastory/KitaStoryGame.tsx",
+    file: "src/games/kitastory/book.ts",
     story: CHILDMINDER_STORY,
     short: CHILDMINDER_STORY_SHORT,
     ids: CHILDMINDER_SHORT_PAGES,
@@ -67,7 +67,7 @@ const BOOKS: {
   },
   {
     href: "/haare-waschen/",
-    file: "src/games/hairstory/HairStoryGame.tsx",
+    file: "src/games/hairstory/book.ts",
     story: HAIR_STORY,
     short: HAIR_STORY_SHORT,
     ids: HAIR_SHORT_PAGES,
@@ -77,7 +77,7 @@ const BOOKS: {
   {
     href: "/haare-waschen/dusche/",
     book: "/haare-waschen/",
-    file: "src/games/hairstory/HairStoryGame.tsx",
+    file: "src/games/hairstory/book.ts",
     story: SHOWER_STORY,
     short: SHOWER_STORY_SHORT,
     ids: SHOWER_SHORT_PAGES,
@@ -86,7 +86,7 @@ const BOOKS: {
   },
   {
     href: "/flaeschchen/",
-    file: "src/games/bottlestory/BottleStoryGame.tsx",
+    file: "src/games/bottlestory/book.ts",
     story: BOTTLE_STORY,
     short: BOTTLE_STORY_SHORT,
     ids: BOTTLE_SHORT_PAGES,
@@ -132,8 +132,10 @@ for (const book of BOOKS) {
 }
 
 test("every chapter book opens on the shared choice, and none lists its chapters", () => {
-  const books = [...new Set(BOOKS.map((b) => b.file)), "src/games/milkchain/MilkChainGame.tsx", "src/games/bedstory/BedStoryGame.tsx"];
-  for (const file of books) expect(readFileSync(file, "utf8"), file).toContain("<StoryBookGame book={BOOK} />");
+  const games = ["MilkChain", "PacifierStory", "KitaStory", "HairStory", "BottleStory", "BedStory"].map(
+    (name) => `src/games/${name.toLowerCase()}/${name}Game.tsx`,
+  );
+  for (const file of games) expect(readFileSync(file, "utf8"), file).toContain("<StoryBookGame book={BOOK} />");
   // Only the shared choice opens a story in `ChapterBook`; the chapter list and its classes are gone.
   const sources = [...new Bun.Glob("src/**/*.{ts,tsx,css}").scanSync()].filter((file) => !/\.test\.tsx?$/.test(file));
   // Each file is read once: the sources are about 20 MB, and reading them twice took the test past its 5 s.

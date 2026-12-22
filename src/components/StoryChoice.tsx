@@ -1,120 +1,22 @@
 import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { ChapterBook, type StoryChapter, type StoryTranslation, withPictures } from "@/components/ChapterBook";
+import { ChapterBook } from "@/components/ChapterBook";
 import { DevTag } from "@/components/DevTag";
-import type { FlapBook } from "@/components/FlapPicture";
 import { GameShell } from "@/components/GameShell";
-import type { ParentsNote } from "@/components/ParentsPage";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
-import type { TextsLanguageId } from "@/content/texts";
 import { goBack } from "@/lib/goBack";
-import { type Texts, useAppLanguage, useT } from "@/lib/language";
+import { useAppLanguage, useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
 import { playPageTurn, playRandomNote } from "@/lib/sfx";
 import { stepIndexInAddress, useStepAddress } from "@/lib/stepAddress";
-import { minutesOf } from "@/lib/storyPages";
+import { type BookStory, type StoryBookPlan, storySize } from "@/lib/storyBook";
 import { screenTap } from "@/lib/tapGuard";
-import type { RecordedVoice } from "@/lib/voice";
 import "./chapterBook.css";
 
-/** One story of a chapter book, or one version of it (whole or short), to pick on the book's first page. */
-export interface BookStory {
-  /** Its address: the book's own, or one below it (`/abstillen/nachts/`, `/kita/kurz/`), so a link or a video lands right on it. */
-  href: string;
-  /** Its trophy's level, for a story at an address below the book's own (`ChapterBook`'s `level`); a version shares its story's. */
-  level?: string;
-  /** Its name on its line in the choice: what it is for where a book holds several stories, else the story's title. */
-  kind: Texts;
-  /** The story's own title, in the browser tab and small under `kind` where it differs. */
-  title: Texts;
-  /** Where the story has two versions, which one this is, on its start slip (`WHOLE_STORY`, `SHORT_STORY`). */
-  version?: Texts;
-  chapters: StoryChapter[];
-  pictureOf: (id: string) => string | undefined;
-  /** The page whose picture stands for the story in the choice. */
-  cover: string;
-  /** The colour of its line in the choice (`data-tone` in `chapterBook.css`). */
-  tone?: "warm" | "rose" | "night";
-  voice?: RecordedVoice;
-  translations?: Partial<Record<TextsLanguageId, StoryTranslation>>;
-  first?: "de" | "en";
-  /** The letter of its pages' dev tags (`K<chapter>-<page>`). */
-  code: string;
-  /** Its chapters are only a short story's sections, headed by their names alone (`ChapterBook`'s `sections`). */
-  sections?: boolean;
-  /** Its pictures' paper flaps, which make it a flap book (`ChapterBook`'s `flaps`). */
-  flaps?: FlapBook;
-  /** The words for its parents after the end, read in the language shown (`ChapterBook`'s `parents`); its pages are counted then, since their link stands beside the number. */
-  parents?: (language: string) => ParentsNote;
-}
-
-/** The start slip of a story's whole version, beside its short one. */
-export const WHOLE_STORY = {
-  en: "Whole story",
-  de: "Ganze Geschichte",
-  zh: "完整故事",
-  hi: "पूरी कहानी",
-  es: "Historia completa",
-  ar: "القصة كاملة",
-  ru: "Вся история",
-};
-
-/** The start slip of a story's short version, made of its own pages (`shortOf`). */
-export const SHORT_STORY = {
-  en: "Short version",
-  de: "Kurzfassung",
-  zh: "简短版",
-  hi: "छोटी कहानी",
-  es: "Versión corta",
-  ar: "النسخة القصيرة",
-  ru: "Короткая версия",
-};
-
-/** A story's size on its start slip: its pictures and about how long it takes. */
-const SIZE = {
-  en: "{n} pictures · about {m} min",
-  de: "{n} Bilder · ca. {m} Min.",
-  zh: "{n}幅图 · 约{m}分钟",
-  hi: "{n} चित्र · लगभग {m} मिनट",
-  es: "{n} imágenes · unos {m} min",
-  ar: "الصور: {n} · نحو {m} د",
-  ru: "Картинок: {n} · около {m} мин.",
-};
+export { type BookStory, SHORT_STORY, type StoryBookPlan, storyBook, WHOLE_STORY } from "@/lib/storyBook";
 
 /** The start slip's word where a story has one version only. */
 const READ_STORY = { en: "Read", de: "Lesen", zh: "开始读", hi: "पढ़ें", es: "Leer", ar: "ابدؤوا القراءة", ru: "Читать" };
-
-/** A chapter book worked out once from its stories (`storyBook`), what its page and its game need. */
-export interface StoryBookPlan {
-  /** The book's name over its choice (its name on the shelf). */
-  name: Texts;
-  /** The letter of its choice's dev tag (`<code>0`). */
-  code: string;
-  /** The lines players see: one per story, its versions side by side on it. */
-  lines: BookStory[][];
-  /** A story's chapters and pages as players read them. */
-  read: Map<BookStory, { chapters: StoryChapter[]; pages: StoryChapter["pages"] }>;
-  /** The story an address names: the one at that address, else the book's first. */
-  storyAt: (pathname: string) => BookStory;
-}
-
-/**
- * A chapter book from its stories, one line each with its versions (user requests, 22 and 23 November 2026: every
- * chapter book opens like „Abstillen“, on its stories with their pictures and minutes, never on its chapters). A story
- * whose pictures are all still waiting is left out of the built site, while the dev server shows it with its
- * placeholders (root CLAUDE.md, „Players never see a picture that isn't made yet“).
- */
-export function storyBook(name: Texts, code: string, written: BookStory[][]): StoryBookPlan {
-  const read = new Map(
-    written.flat().map((story) => {
-      const chapters = withPictures(story.chapters, story.pictureOf);
-      return [story, { chapters, pages: chapters.flatMap((c) => c.pages) }] as const;
-    }),
-  );
-  const lines = written.map((line) => line.filter((story) => (read.get(story)?.pages.length ?? 0) > 0)).filter((line) => line.length > 0);
-  const storyAt = (pathname: string) => lines.flat().find((s) => s.href === (pathname.endsWith("/") ? pathname : `${pathname}/`)) ?? written[0][0];
-  return { name, code, lines, read, storyAt };
-}
 
 /** A chapter book's game: it opens at once on the choice of its stories, and ✕ goes back to the shelf. */
 export function StoryBookGame({ book }: { book: StoryBookPlan }) {
@@ -245,6 +147,7 @@ function Choice({
   children: ReactNode;
 }) {
   const t = useT();
+  const { id: language } = useAppLanguage();
   // The address says this page is the choice („inhalt“, as every chapter book's contents).
   useStepAddress("inhalt");
   const first = book.lines[0]?.[0];
@@ -258,12 +161,6 @@ function Choice({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
-  const sizeOf = (story: BookStory) => {
-    const pages = book.read.get(story)?.pages ?? [];
-    return t(SIZE)
-      .replace("{n}", String(pages.length))
-      .replace("{m}", String(minutesOf(pages)));
-  };
   /** A press on a line or a slip: only that starts, the page beneath hears nothing. */
   const press = (story: BookStory) => ({
     onPointerDown: (e: PointerEvent) => {
@@ -297,7 +194,7 @@ function Choice({
                 <span className="cb-story-starts">
                   {line.map((version) => {
                     const label = t(line.length > 1 && version.version ? version.version : READ_STORY);
-                    const size = sizeOf(version);
+                    const size = storySize(book, version, language);
                     return (
                       <button
                         key={version.href}

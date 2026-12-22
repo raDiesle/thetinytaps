@@ -438,3 +438,34 @@
     font-size: 1.05rem;
   }
 }
+
+/*
+ * A story's size on its card, as its game's menu tells it (`partFacts.ts`: „12 pictures · about 4 min“, „10 pages“): a
+ * slip of the page's paper on the picture right above the name's band, as a menu card's label (`mode-tag`).
+ */
+.search-part-size {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  padding: 0.1em 0.55em 0.15em;
+  border-top: 1px solid #3d304533;
+  border-right: 1px solid #3d304533;
+  border-radius: 0 9px 0 0;
+  background: color-mix(in srgb, var(--paper) 92%, #0000);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.search-map-parts.words .search-part-size {
+  align-self: auto;
+  order: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
