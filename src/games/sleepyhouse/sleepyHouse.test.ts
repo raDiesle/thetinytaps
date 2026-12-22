@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
 import { checkFlapStory } from "@/components/flapStoryChecks";
 import { partsOf } from "@/lib/flaps";
 import { SLEEPY_HOUSE_AR } from "./ar";
@@ -59,7 +60,8 @@ describe("The House That Couldn't Sleep", () => {
 
   test("what isn't made yet waits in the queue", () => {
     const queued = new Set(SLEEPY_HOUSE_PICTURE_QUEUE.map((q) => q.file));
-    for (const file of [...SLEEPY_HOUSE_PAGES.map((p) => pictureFile(p.id)), ...Object.keys(PARTS).map(partFile)]) expect(queued.has(file), file).toBe(true);
+    for (const file of [...SLEEPY_HOUSE_PAGES.map((p) => pictureFile(p.id)), ...Object.keys(PARTS).map(partFile)])
+      expect(queued.has(file) || existsSync(file), file).toBe(true);
     expect(new Set(SLEEPY_HOUSE_PICTURE_QUEUE.map((q) => q.id)).size).toBe(SLEEPY_HOUSE_PICTURE_QUEUE.length);
   });
 
