@@ -174,7 +174,9 @@ In a fresh worktree run `bun install` first.
   painted picture's bottom right corner, on the dev server from the start, on the live site only after three quick taps
   on the app's name over the shelf – never for a visitor who didn't tap so; three taps hide them again, there and on the
   dev server (`src/lib/pictureKey.ts`, `PictureKeys` mounted in `index.tsx`, kept across visits; the tools picturing the
-  games hide them, `gameMoments.ts`). Unique across all games and
+  games hide them, `gameMoments.ts`). Each key sits at its own picture's corner and scrolls with it, none for a picture
+  scrolled partly out or covered by a sheet – never held at a scrolling menu's edge (user feedback, 22 December 2026;
+  `labelEdge`, `PictureKeys.test.ts`). Unique across all games and
   stories, so feedback on a wrong picture is the key alone. The key comes from the file's path, so a picture drawn again
   keeps it; `bun run picture-key <key>` names the file and where its prompt is, /management/bilder/ shows each key, and
   `/bild-erzeugen` says how to fix it. It finds the pictures on screen by their address (`allPictures`, loaded only
