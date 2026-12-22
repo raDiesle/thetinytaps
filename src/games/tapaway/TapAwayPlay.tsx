@@ -1,9 +1,12 @@
 import { type CSSProperties, type PointerEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { keyOf, toUpper, useLanguagePack } from "@/content/languages";
+import type { Countable, LetterEntry, WordEntry } from "@/content/types";
+import { asset } from "@/lib/asset";
 import { useDevice } from "@/lib/device";
 import { useAppLanguage, useT } from "@/lib/language";
 import { pick } from "@/lib/random";
+import { loadRealSounds, playCroak, playGiggle, playHoot, playMeow, playQuack, playTweet, playWhale } from "@/lib/realSounds";
 import { playBlub, playBoing, playChimeNote, playPlop, playPop } from "@/lib/sfx";
 import { repeatPause, spaced } from "@/lib/spacing";
 import { useTimers } from "@/lib/timers";
@@ -19,8 +22,10 @@ import "./tapaway.css";
 
 // „Tap Magic“: a toy for banging on the keyboard, the mouse or the screen – no card, nothing to learn or find, only
 // cause and effect (user request, 24 November 2026, in the spirit of the keyboard smash toys parents search for). A
-// letter key brings that letter big and bright somewhere on the page with its note and, where recorded, its name; a
-// digit brings its number with as many little shapes round it; every other key and every tap or click opens one of
+// letter key brings that letter big and bright somewhere on the page with the picture of a thing starting with it –
+// Frei tippen's words, the word itself never written (user request, 22 December 2026) – its note and, where recorded,
+// „B like Ball!“; a digit brings its number with as many of one thing round it; each comes in another way than the one
+// before (`ENTRANCES`), so a run of presses stays exciting; every other key and every tap or click opens one of
 // Frei tippen's surprises right there, and where none may come yet a bright shape pops up instead. A mouse moving
 // leaves a short trail of sparkles. Quick presses one after the other show several things at once, each beside the
 // others while there is room (`freeSpot`) – the one game where that is wanted (user request, 24 November 2026) – and
@@ -42,14 +47,25 @@ export const SURPRISE_SHARE = 0.3;
 const SURPRISE_MIN = 100;
 const SURPRISE_MAX = 260;
 
-/** A digit's number beside its shapes is this much smaller than a letter, so both fit where a letter would. */
+/** A digit's number beside its things is this much smaller than a letter, so both fit where a letter would. */
 const COUNTED_SHARE = 0.72;
-/** A digit's shapes: each this share of the number's size, on a ring this far from its middle. */
-const THING_SHARE = 0.26;
-const RING_SHARE = 0.78;
+/** A digit's things: each this share of the number's size, on a ring this far from its middle. */
+const THING_SHARE = 0.42;
+const RING_SHARE = 0.86;
+/** A letter's picture beside it: this share of the letter's size, its middle this far from the letter's. */
+const PICTURE_SHARE = 0.78;
+const PICTURE_GAP = 0.86;
 
-/** The shapes a digit counts: chunky ones, easy to tell apart and count (a thin moon was hard to see). */
-const COUNT_SHAPES = SHAPES.filter((s) => s !== "moon");
+/**
+ * The ways a letter, digit or shape comes onto the page and goes again (`tw-in-<name>` in tapaway.css), one after the
+ * other never the same, so a run of presses never looks alike (user request, 22 December 2026: „soll immer interessant
+ * wirken und spannend“): popping up, dropping in and bouncing, spinning in, swinging in on a corner, wobbling like a
+ * jelly, rising from below.
+ */
+export const ENTRANCES = ["pop", "drop", "spin", "swing", "jelly", "rise"] as const;
+
+/** One way of coming and going. */
+export type Entrance = (typeof ENTRANCES)[number];
 
 /** How long a glyph or shape stays, in ms; `tw-pop` in tapaway.css runs exactly this long. */
 export const POP_MS = 2200;
@@ -68,12 +84,13 @@ const NOT_FIREWORKS: readonly BagEntry[] = [...SURPRISE_KINDS.filter((k) => !(FI
 /**
  * Surprises here come quicker and more at once than in Frei tippen, where they answer beside a card, with kinds of this
  * toy's own besides Frei tippen's (`magic/`), and the fireworks listed as often as it takes for them to be over half of
- * all surprises (user request, 25 November 2026: more fireworks).
+ * all surprises (user request, 25 November 2026: more fireworks). The fireworks stand first: the shelf's poster draws a
+ * fresh bag whose shuffle keeps every kind in place, so its first surprise is the first firework (`tools/gameMoments.ts`).
  */
 export const TAP_AWAY_SURPRISES: SurpriseLimits = {
   gapMs: 150,
   maxAtOnce: 5,
-  bag: [...NOT_FIREWORKS, ...Array.from({ length: Math.floor(NOT_FIREWORKS.length / ALL_FIREWORKS.length) + 1 }, () => ALL_FIREWORKS).flat()],
+  bag: [...Array.from({ length: Math.floor(NOT_FIREWORKS.length / ALL_FIREWORKS.length) + 1 }, () => ALL_FIREWORKS).flat(), ...NOT_FIREWORKS],
 };
 /** The little burst of sparks every glyph and shape comes with: this many sparks, flying this many of its sizes. */
 export const POP_SPARKS = 12;
@@ -98,13 +115,19 @@ export const POP_COLORS = ["#ff4f6d", "#ff9f1c", "#2ec4b6", "#3a86ff", "#8338ec"
 /** One spark of a glyph's or shape's burst: its direction in degrees, how far it flies in px, its colour. */
 type PopSpark = { angle: number; distance: number; color: string };
 
-/** One glyph or shape on the page; `reach` is how far it and its shapes reach round its middle. */
-type Pop = { id: number; x: number; y: number; size: number; reach: number; color: string; turn: number; sparks: PopSpark[] } & (
-  | { kind: "glyph"; text: string; count?: { n: number; shape: ShapeKind; color: string } }
+/**
+ * One glyph or shape on the page; `reach` is how far it and what comes with it reach round its middle. A letter brings
+ * the picture of a word starting with it (`picture`, on its `side`), a digit as many of one thing (`count`).
+ */
+type Pop = { id: number; x: number; y: number; size: number; reach: number; color: string; turn: number; enter: Entrance; sparks: PopSpark[] } & (
+  | { kind: "glyph"; text: string; picture?: { word: WordEntry; side: 1 | -1 }; count?: { n: number; thing: Countable } }
   | { kind: "shape"; shape: ShapeKind }
 );
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+/** Where a glyph or shape stands with what comes with it: a letter's middle lies between it and its picture. */
+const middleOf = (p: Pop): Placed => (p.kind === "glyph" && p.picture ? { x: p.x + (p.picture.side * p.size * PICTURE_GAP) / 2, y: p.y, reach: p.reach } : p);
 
 /** The game: the whole page is the toy. */
 export function TapAwayPlay() {
@@ -128,18 +151,44 @@ export function TapAwayPlay() {
   const nextId = useRef(0);
   const lastPop = useRef(0);
   const lastColor = useRef("");
+  const lastEntrance = useRef<Entrance>("pop");
+  /** Which of its words each letter shows next: they take turns, so the same key brings another thing each time. */
+  const wordIndex = useRef(new Map<string, number>());
+  /** The thing the next digit counts, picked ahead so its counting lines are loaded before a key asks for them. */
+  const nextThing = useRef<Countable | null>(null);
   const repeats = useMemo(() => repeatPause(SAME_KEY_PAUSE_MS), []);
 
-  // The letters' names come from Buchstaben & Zahlen's recordings: a few dozen lines, fetched once as play starts.
-  const names = useMemo(() => new Map(pack.letters.map((letter, i) => [letter.upper, { line: `${letter.spoken}!`, index: i }])), [pack]);
-  useEffect(
-    () =>
-      lettersVoice.load(
-        [...names.values()].map((n) => n.line),
-        language,
-      ),
-    [names, language],
-  );
+  // The animals and the giggle of the surprises are real recordings: fetched as play starts, so even the first is real.
+  useEffect(() => loadRealSounds([playCroak, playGiggle, playHoot, playMeow, playQuack, playTweet, playWhale]), []);
+
+  const names = useMemo(() => new Map(pack.letters.map((letter, i) => [letter.upper, { letter, line: `${letter.spoken}!`, index: i }])), [pack]);
+
+  /** The word a letter shows next, in turn through its words. */
+  const nextWordOf = useCallback((letter: LetterEntry) => letter.words[(wordIndex.current.get(letter.upper) ?? 0) % letter.words.length], []);
+
+  /** A thing to count, never the one just counted. */
+  const pickThing = useCallback(() => {
+    let thing = pick(pack.countables);
+    while (pack.countables.length > 1 && thing === nextThing.current) thing = pick(pack.countables);
+    return thing;
+  }, [pack]);
+
+  /** The counting lines of `thing` („Three ducks!“), loaded ahead. */
+  const countLines = useCallback((thing: Countable) => Array.from({ length: 9 }, (_, i) => pack.countSentence(i + 1, thing)), [pack]);
+
+  // What is said comes from Buchstaben & Zahlen's recordings, a few dozen lines fetched as play starts: each letter's
+  // name and the sentence of the word it shows next, the number words, and the counting lines of the next thing.
+  useEffect(() => {
+    nextThing.current = pickThing();
+    lettersVoice.load(
+      [
+        ...[...names.values()].flatMap(({ letter, line }) => [line, pack.letterSentence(letter, nextWordOf(letter))]),
+        ...pack.numberWords.map((w) => `${w}!`),
+        ...countLines(nextThing.current),
+      ],
+      language,
+    );
+  }, [names, pack, language, nextWordOf, pickThing, countLines]);
 
   /** The play area's size and where it lies, or nothing before it is drawn. */
   const area = () => root.current?.getBoundingClientRect();
@@ -154,7 +203,7 @@ export function TapAwayPlay() {
   const spot = (box: DOMRect, reach: number, at?: { x: number; y: number }) => {
     const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(Math.max(min, max), v));
     if (!at) {
-      const taken: Placed[] = [...shown.current, ...surprises.current().map((s) => ({ x: s.x, y: s.y, reach: s.size * 0.45 }))];
+      const taken: Placed[] = [...shown.current.map(middleOf), ...surprises.current().map((s) => ({ x: s.x, y: s.y, reach: s.size * 0.45 }))];
       return freeSpot({ width: box.width, height: box.height, top: TOP_CLEAR }, reach, taken);
     }
     return { x: clamp(at.x - box.left, reach, box.width - reach), y: clamp(at.y - box.top, TOP_CLEAR + reach * 0.9, box.height - reach) };
@@ -162,7 +211,7 @@ export function TapAwayPlay() {
 
   /** Puts a glyph or shape on the page for `POP_MS`, bursting out with sparks; false when too soon or too many. */
   const pop = useCallback(
-    (make: (box: DOMRect, color: string) => Omit<Pop, "id" | "color" | "turn" | "sparks">) => {
+    (make: (box: DOMRect, color: string) => Omit<Pop, "id" | "color" | "turn" | "enter" | "sparks">) => {
       const box = area();
       const now = performance.now();
       if (!box || live.current >= MAX_POPS || now - lastPop.current < POP_GAP_MS) return false;
@@ -171,6 +220,9 @@ export function TapAwayPlay() {
       while (color === lastColor.current) color = pick(POP_COLORS);
       lastColor.current = color;
       const made = make(box, color);
+      let enter = pick(ENTRANCES);
+      while (enter === lastEntrance.current) enter = pick(ENTRANCES);
+      lastEntrance.current = enter;
       // The burst: sparks evenly round it, each a little off its place, in its colour, gold and white.
       const start = rand(0, 360);
       const sparks = Array.from({ length: POP_SPARKS }, (_, i) => ({
@@ -178,7 +230,7 @@ export function TapAwayPlay() {
         distance: made.reach * rand(...SPARK_REACH) + made.size * 0.25,
         color: i % 3 === 0 ? color : i % 3 === 1 ? "#ffc300" : "#fff3b0",
       }));
-      const item = { ...made, id: nextId.current++, color, turn: rand(-12, 12), sparks } as Pop;
+      const item = { ...made, id: nextId.current++, color, turn: rand(-12, 12), enter, sparks } as Pop;
       live.current++;
       shown.current = [...shown.current, item];
       setPops((list) => [...list, item]);
@@ -220,7 +272,10 @@ export function TapAwayPlay() {
     [spawn, popShape, softTap],
   );
 
-  /** A key: its letter or digit big on the page, any other key a surprise. */
+  /**
+   * A key: its letter with the picture of a word starting with it, or its digit with as many of one thing, big on the
+   * page; any other key a surprise.
+   */
   const pressKey = useCallback(
     (key: string) => {
       setStarted(true);
@@ -230,22 +285,43 @@ export function TapAwayPlay() {
       if (!name && digit === undefined) return surprise();
       // The same key again is shown and sounded only after its pause: meanwhile it ripples, silently.
       if (!repeats.pass(upper)) return softTap(undefined, undefined, true);
-      const done = pop((box, color) => {
+      const word = name ? nextWordOf(name.letter) : undefined;
+      const thing = nextThing.current ?? pickThing();
+      const done = pop((box) => {
         const full = sized(box, GLYPH_SHARE, GLYPH_MIN, GLYPH_MAX);
-        if (!digit) return { kind: "glyph", text: digit === undefined ? upper : key, size: full, reach: full / 2, ...spot(box, full / 2) };
-        // A digit: its number with as many shapes of one kind round it, in another colour, popping in one by one.
+        if (word) {
+          // A letter and its picture side by side, on whichever side this time: the pair's middle goes to the free
+          // spot, the letter half the gap beside it, so neither reaches into what stands beside them.
+          const side = pick([1, -1] as const);
+          const reach = full * (0.5 + PICTURE_GAP / 2);
+          const at = spot(box, reach);
+          return { kind: "glyph", text: upper, size: full, reach, picture: { word, side }, x: at.x - (side * full * PICTURE_GAP) / 2, y: at.y };
+        }
+        if (!digit) return { kind: "glyph", text: key, size: full, reach: full / 2, ...spot(box, full / 2) };
+        // A digit: its number with as many of one thing round it, popping in one by one.
         const size = full * COUNTED_SHARE;
         const reach = size * (RING_SHARE + THING_SHARE / 2);
-        let thingColor = pick(POP_COLORS);
-        while (thingColor === color) thingColor = pick(POP_COLORS);
-        return { kind: "glyph", text: key, size, reach, count: { n: digit, shape: pick(COUNT_SHAPES), color: thingColor }, ...spot(box, reach) };
+        return { kind: "glyph", text: key, size, reach, count: { n: digit, thing }, ...spot(box, reach) };
       });
       if (!done) return softTap();
       playChimeNote(name?.index ?? digit ?? 0);
-      // Its name only while nothing else is said, so quick presses never talk over each other.
-      if (name && !talking()) lettersVoice.say(name.line, language);
+      if (name && word) {
+        wordIndex.current.set(upper, (wordIndex.current.get(upper) ?? 0) + 1);
+        const sentence = pack.letterSentence(name.letter, word);
+        // Its sentence („B like Ball!“) where recorded, else its name – only while nothing else is said, so quick
+        // presses never talk over each other; and the sentence of its next word loads meanwhile.
+        if (!talking()) lettersVoice.say(lettersVoice.has(sentence, language) ? sentence : name.line, language);
+        lettersVoice.load([pack.letterSentence(name.letter, nextWordOf(name.letter))], language);
+      } else if (digit !== undefined) {
+        const counted = digit === 0 ? `${pack.numberWords[0]}!` : pack.countSentence(digit, thing);
+        if (!talking()) lettersVoice.say(lettersVoice.has(counted, language) ? counted : `${pack.numberWords[digit]}!`, language);
+        if (digit > 0) {
+          nextThing.current = pickThing();
+          lettersVoice.load(countLines(nextThing.current), language);
+        }
+      }
     },
-    [pack, names, repeats, pop, surprise, softTap, language],
+    [pack, names, repeats, pop, surprise, softTap, language, nextWordOf, pickThing, countLines],
   );
 
   useEffect(() => {
@@ -326,8 +402,9 @@ export function TapAwayPlay() {
 }
 
 /**
- * A glyph or shape: one small HTML layer that pops in, stays a moment and floats away, and behind it a burst of sparks
- * flying out as it comes, like a little firework – each moved by transform and opacity alone.
+ * A glyph or shape: one small HTML layer that comes in its own way (`enter`), stays a moment and goes again, and behind
+ * it a burst of sparks flying out as it comes, like a little firework – each moved by transform and opacity alone. A
+ * letter's picture peeks out beside it a moment later, a digit's things pop in round it one by one.
  */
 const PopView = memo(function PopView({ pop }: { pop: Pop }) {
   const style = {
@@ -347,29 +424,55 @@ const PopView = memo(function PopView({ pop }: { pop: Pop }) {
           <span key={i} className="tw-spark" style={{ "--a": `${s.angle}deg`, "--d": `${s.distance}px`, "--c": s.color, width: spark } as CSSProperties} />
         ))}
       </span>
-      <span className={`tw-pop ${pop.kind === "glyph" ? "tw-glyph" : "tw-shape"}`} style={style}>
-        {pop.kind === "glyph" ? <span style={{ fontSize: pop.size * 0.86 }}>{pop.text}</span> : <ShapeView shape={pop.shape} color={pop.color} />}
+      <span className={`tw-pop tw-in-${pop.enter} ${pop.kind === "glyph" ? "tw-glyph" : "tw-shape"}`} style={style}>
+        {pop.kind === "glyph" ? (
+          <span className="tw-glyph-text" style={{ fontSize: pop.size * 0.86 }}>
+            {pop.text}
+          </span>
+        ) : (
+          <ShapeView shape={pop.shape} color={pop.color} />
+        )}
+        {pop.kind === "glyph" && pop.picture && <Peek size={pop.size} {...pop.picture} />}
         {pop.kind === "glyph" && pop.count && <Counted size={pop.size} {...pop.count} />}
       </span>
     </>
   );
 });
 
-/** A digit's shapes: `n` of one kind on a ring round its number, from the top clockwise, popping in one after the other. */
-function Counted({ n, shape, color, size }: { n: number; shape: ShapeKind; color: string; size: number }) {
-  const thing = size * THING_SHARE;
+/** A letter's picture: the thing starting with it, peeking out from behind the letter on its side – never its word. */
+function Peek({ word, side, size }: { word: WordEntry; side: 1 | -1; size: number }) {
+  const box = size * PICTURE_SHARE;
+  const style = {
+    left: size / 2 + side * size * PICTURE_GAP - box / 2,
+    top: (size - box) / 2,
+    width: box,
+    height: box,
+    fontSize: box * 0.8,
+    "--side": side,
+  } as CSSProperties;
+  return (
+    <span className="tw-peek" style={style}>
+      {word.image ? <img src={asset(word.image)} alt="" draggable={false} /> : word.emoji}
+    </span>
+  );
+}
+
+/** A digit's things: `n` of one kind on a ring round its number, from the top clockwise, popping in one after the other. */
+function Counted({ n, thing, size }: { n: number; thing: Countable; size: number }) {
+  const box = size * THING_SHARE;
   return Array.from({ length: n }, (_, i) => {
     const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
     const style = {
-      left: size / 2 + Math.cos(angle) * size * RING_SHARE - thing / 2,
-      top: size / 2 + Math.sin(angle) * size * RING_SHARE - thing / 2,
-      width: thing,
-      height: thing,
+      left: size / 2 + Math.cos(angle) * size * RING_SHARE - box / 2,
+      top: size / 2 + Math.sin(angle) * size * RING_SHARE - box / 2,
+      width: box,
+      height: box,
+      fontSize: box * 0.82,
       "--delay": `${120 + i * 70}ms`,
     } as CSSProperties;
     return (
       <span key={i} className="tw-thing" style={style}>
-        <ShapeView shape={shape} color={color} />
+        {thing.emoji}
       </span>
     );
   });

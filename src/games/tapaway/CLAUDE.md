@@ -11,16 +11,36 @@ never a name about the keyboard alone, nor search titles only about it.
 
 ## How it plays
 
-- A letter key: that letter big and bright somewhere on the page (`GLYPH_SHARE` of the shorter side), a chime note,
-  and its name from Buchstaben & Zahlen's recordings (`lettersVoice`, loaded as play starts – a few dozen lines), said
-  only while nothing else is said (`talking()`).
-- A digit 1–9: the digit a little smaller (`COUNTED_SHARE`) with as many drawn shapes round it on a ring
-  (`Counted`, `COUNT_SHAPES`, never the moon), popping in one after the other (`--delay`) so they can be counted;
-  0 stays a digit alone.
+- A letter key: that letter big and bright somewhere on the page (`GLYPH_SHARE` of the shorter side) and beside it,
+  peeking out from behind it a moment later, the picture of a thing starting with it – Frei tippen's words in turn
+  (`nextWordOf`), shown by their emoji or drawing alone, **never the word written** (user request, 22 December 2026:
+  „nur den Buchstaben und das Visuelle“; `Peek`, `tapaway.test.ts`) – a chime note, and from Buchstaben & Zahlen's
+  recordings its sentence („B like Ball!“), else its name (`lettersVoice`: every letter's name and the sentence of its
+  next word, loaded as play starts, then each letter's next one – a few dozen lines), said only while nothing else is
+  said (`talking()`). Letter and picture are placed as one pair (`middleOf`).
+- A digit 1–9: the digit a little smaller (`COUNTED_SHARE`) with as many of one of Frei tippen's things to count round
+  it on a ring (`Counted`, `pack.countables`, another one each time), popping in one after the other (`--delay`) so they
+  can be counted, and its counting line („Three ducks!“) where recorded, else its number word (the next thing's lines
+  load ahead); 0 stays a digit alone with its word.
+- **A run of presses never looks alike** (user request, 22 December 2026: „soll immer interessant wirken und
+  spannend“): every letter, digit and shape comes and goes in another way than the one before (`ENTRANCES`,
+  `tw-in-<name>` and its keyframes in `tapaway.css`: popping up, dropping in with a bounce, spinning in, swinging in
+  like a pendulum, wobbling up like a jelly, rising from below) – a new way gets its class and keyframes, which the test
+  checks; each runs exactly `POP_MS`, moves only by transform and opacity, and keeps its letter still in the middle.
 - Every other key, every tap and click: one of Frei tippen's surprises right where the finger landed (`useSurprises`,
   `SurpriseLayer` from `src/games/letters/Surprises.tsx`), else – while one may not come yet – a bright shape with a
-  plop (`shapes.tsx`, drawn, never emoji), else only ripples. Fireworks come three times as often as the other kinds
-  (`TAP_AWAY_SURPRISES.bag`, `FIREWORK_KINDS`), over half of all surprises.
+  plop (`shapes.tsx`, drawn, never emoji), else only ripples. Besides Frei tippen's kinds Tippzauber has its own, which
+  Frei tippen never loads (user request, 22 December 2026: „coole und lustige Dinge, die anders aussehen“): `magic/` –
+  funny figures (`funny.tsx`: a magic hat with a bunny, a whale's fountain, a wobbling jelly, popcorn, a snail, a
+  sliding penguin), small wonders (`wonders.tsx`: a spinning top, a paper plane's loop, a ring of dominoes, an apple
+  tree, a planet with its moon, a crystal) and fireworks (`sky.tsx`: a dandelion, a jellyfish and a cat's face on small
+  canvases, `skyCanvas.ts`, and a ring of crackers). Each is an `OwnSurprise` (`Surprises.tsx`, see
+  `src/games/letters/CLAUDE.md`), its classes prefixed `tw-fn-`, `tw-wd-`, `tw-sky-`, held to the same rules as the
+  shared ones (one thing aimed at its spot, drawn not emoji, transform and opacity of small layers, ends by itself;
+  each file's test). A new one goes into its file's list, fireworks into `MAGIC_FIREWORKS` (`magic/index.ts`).
+  Fireworks come so much more often than the other kinds that they stay over half of all surprises
+  (`TAP_AWAY_SURPRISES.bag` holds `FIREWORK_KINDS` and `MAGIC_FIREWORKS` as many times as needed). The real recordings
+  some of them use (giggle, whale, meow) are preloaded as the game opens (`loadRealSounds`).
 - Every letter, digit and shape bursts onto the page with a small ring of sparks flying out (`POP_SPARKS` streaks,
   `.tw-burst`), a little firework with every press. The streaks stand still inside one layer that grows out and fades,
   and lets go of its layer once over (fill `backwards`): one layer per streak, held for the letter's whole stay, kept up to
@@ -39,7 +59,7 @@ never a name about the keyboard alone, nor search titles only about it.
   a card's size. Look at 844×390 that a digit and its shapes still read there (`GLYPH_MIN`).
 - **More fireworks** (user request, 25 November 2026): fireworks are what children want most here – over half of the
   surprises are one, and each press bursts with sparks (`tapaway.test.ts` checks both). A new firework kind goes into
-  `FIREWORK_KINDS` (`Surprises.tsx`), so it comes as often.
+  `FIREWORK_KINDS` (`Surprises.tsx`) or Tippzauber's own `MAGIC_FIREWORKS`, so it comes as often.
 
 - **Several things at once, side by side** (user request, 24 November 2026): quick presses one after the other each
   show their thing while the ones before still stand – up to `MAX_POPS` letters, digits and shapes, one every

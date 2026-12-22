@@ -160,8 +160,10 @@ export default {
 
   buchstaben: "La letra A bien grande, con una manzana roja y la palabra inglesa Apple",
   "buchstaben-2": "La letra B bien grande, con un oso marrón y la palabra inglesa Bear",
-  drauflos: "Las teclas se vuelven dibujos: una B naranja, un 4 azul con corazones amarillos y fuegos artificiales de puntos rojos y amarillos",
-  "drauflos-2": "Letras de colores con chispitas van apareciendo por toda la página mientras un niño teclea",
+  drauflos:
+    "Las teclas se vuelven dibujos: una B naranja con un oso al lado, un 4 azul con cuatro plátanos alrededor y fuegos artificiales de puntos rojos y amarillos",
+  "drauflos-2":
+    "Letras de colores con chispitas van apareciendo por toda la página mientras un niño teclea, cada una con un dibujo al lado: un caballo, un huevo, un león",
 
   "du-waehlst": "Un zorro tiene un tractor rojo de juguete en el arenero, y un osito con una lágrima quiere agarrarlo",
   "du-waehlst-2": "Un osito en patinete pone cara de enojo, y el zorro presume de su bici roja",

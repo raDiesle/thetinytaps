@@ -130,6 +130,10 @@ the page before it.
   change to `useSurprises` or `SurpriseLayer` is checked there too. A new kind goes into
   `ART_KINDS` (`SurpriseArt.tsx`), `TOY_KINDS` (`SurpriseToys.tsx`) or `CANVAS_KINDS` (`surpriseCanvas.ts`), its classes and latest delay into the
   test's `CLASSES` and `LATEST_DELAY_MS`; in the dev server `__surprise("<kind>")` makes the next surprise that kind.
+  A game may add kinds of its own that Frei tippen never loads: an `OwnSurprise` (made with `ownSurprise(…)`: its name,
+  `lifeMs`, `params`, `View` and `sound`) put into its `SurpriseLimits.bag` beside the shared kinds – Tippzauber's
+  `magic/` does (December 2026). The engine places, times and removes it like the others, and its wrapper's `data-kind`
+  is its name; never import such a game's kinds into Frei tippen or teach `surpriseParams` about them.
 - Choices show the plain value, not an example to decode: the word length is the number of letters (3, 4, 7).
 - „Wörter tippen“ has no settings of its own: no own letter case, picture reveal, „any key types“ or tablet keys;
   it uses the shared ones (pictures theme, letters, on-screen keys). Don't add them back. The one exception is how many

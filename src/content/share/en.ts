@@ -160,8 +160,8 @@ export default {
 
   buchstaben: "The big letter A with a red apple and the word Apple",
   "buchstaben-2": "The big letter B with a brown bear and the word Bear",
-  drauflos: "Keys become pictures: an orange letter B, a blue 4 with yellow hearts, and a firework of red and yellow dots",
-  "drauflos-2": "Colorful letters with little sparks appear all over the page as a child types",
+  drauflos: "Keys become pictures: an orange B with a bear beside it, a blue 4 with four bananas around it, and a firework of red and yellow dots",
+  "drauflos-2": "Colorful letters with little sparks appear all over the page as a child types, each with a picture beside it: a horse, an egg, a lion",
 
   "du-waehlst": "A fox holds a red toy tractor in the sandbox, and a little bear reaches for it with a tear",
   "du-waehlst-2": "A little bear with a scooter looks grumpy while the fox proudly sits on a red bike",
