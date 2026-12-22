@@ -626,80 +626,105 @@
 
 /*
  * Its light (user decision, 21 December 2026: the one thing on the shelf besides the trophy sign's glints that moves by
- * itself): once the shelf lies still (`data-light`), a warm glow behind it lights up softly twice every few seconds and
- * a small glint flashes on its top right corner. Each is a layer of its own moved only by opacity and transform, so a
- * phone never paints the tag or the shelf again for them.
+ * itself): once the shelf lies still (`data-light`), a soft warm light wanders slowly once round the tag's edge, then
+ * rests – like light running along a frame, never a glow lighting up the whole tag or a glint flashing (that first try
+ * blinked too much, user feedback the same day). It rides on two tracks as big as the tag, one moving it across and one
+ * up and down (`translate` in % of their own size, the tag's), so it goes round any tag in any language; all three are
+ * layers of their own moved only by transform and opacity, so a phone never paints the tag or the shelf again for it.
  */
-.shelf-story-tag-paper::after {
-  content: "";
+/* Its tracks run just outside the paper, so the light shows on the dark wood round it more than on the yellow. */
+.shelf-story-trail {
   position: absolute;
-  inset: -50% -35%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #fff6c4, #ffd95e99 55%, transparent);
-  opacity: 0;
+  inset: -0.08em;
   pointer-events: none;
+}
+
+.shelf-story-trail-y {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.shelf-story-trail {
+  will-change: transform;
+}
+
+.shelf-story-trail-y {
+  will-change: transform;
+}
+
+/* The light itself, its middle on the edge: bright at its heart, fading into the paper and the wood round it. */
+.shelf-story-trail-light {
+  position: absolute;
+  top: -0.6em;
+  left: -0.6em;
+  width: 1.2em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, #fffdf0 18%, #ffeeaacc 38%, #ffd75c66 62%, transparent);
+  opacity: 0;
   will-change: opacity;
 }
 
-.shelf-story-glint {
-  position: absolute;
-  top: -0.45em;
-  right: -0.45em;
-  width: 1em;
-  aspect-ratio: 1;
-  background: #fffef5;
-  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
+/* One round in 9 of every 12 s: across the top, down the right, back along the bottom, up the left, by the sides' lengths. */
+.shelf-story-tag[data-light] .shelf-story-trail {
+  animation: shelf-story-trail-x 12s 0.9s linear infinite;
 }
 
-.shelf-story-tag[data-light] > .shelf-story-tag-paper::after {
-  animation: shelf-story-light 7s 0.9s ease-in-out infinite;
+.shelf-story-tag[data-light] .shelf-story-trail-y {
+  animation: shelf-story-trail-y 12s 0.9s linear infinite;
 }
 
-.shelf-story-tag[data-light] .shelf-story-glint {
-  animation: shelf-story-glint 7s 0.9s ease-in-out infinite;
+.shelf-story-tag[data-light] .shelf-story-trail-light {
+  animation: shelf-story-trail-light 12s 0.9s ease-in-out infinite;
 }
 
-/* Twice up and down at the start of each turn, then dark for the rest of it. */
-@keyframes shelf-story-light {
+@keyframes shelf-story-trail-x {
+  0% {
+    transform: translateX(0);
+  }
+  24%,
+  37.5% {
+    transform: translateX(100%);
+  }
+  61.5%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes shelf-story-trail-y {
   0%,
-  30%,
+  24% {
+    transform: translateY(0);
+  }
+  37.5%,
+  61.5% {
+    transform: translateY(100%);
+  }
+  75%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* Coming softly as it sets out and going as it is round, then resting till the next round. */
+@keyframes shelf-story-trail-light {
+  0%,
+  77%,
   100% {
     opacity: 0;
   }
-  7%,
-  20% {
+  6%,
+  69% {
     opacity: 1;
-  }
-  13% {
-    opacity: 0.2;
-  }
-}
-
-/* A short glint in the middle of the light, growing and turning a little, and gone again. */
-@keyframes shelf-story-glint {
-  0%,
-  8%,
-  100% {
-    opacity: 0;
-    transform: scale(0.2) rotate(0deg);
-  }
-  15% {
-    opacity: 0.95;
-    transform: scale(1) rotate(45deg);
-  }
-  23% {
-    opacity: 0;
-    transform: scale(0.4) rotate(90deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shelf-story-tag[data-light] > .shelf-story-tag-paper::after,
-  .shelf-story-tag[data-light] .shelf-story-glint {
+  .shelf-story-tag[data-light] .shelf-story-trail,
+  .shelf-story-tag[data-light] .shelf-story-trail-y,
+  .shelf-story-tag[data-light] .shelf-story-trail-light {
     animation: none;
   }
 }

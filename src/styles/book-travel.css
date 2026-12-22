@@ -19,6 +19,20 @@
   pointer-events: none;
 }
 
+/*
+ * The room dimming round the book picked (`HUSH` in bookTravel.ts): over the room's copy and under the book, a soft
+ * shade; only its opacity moves. One plain colour, never a gradient: a plain layer needs no raster, while a gradient's
+ * full-screen raster as the book lifted cost the old phone a stutter (`bun run perf zaehne-vom-regal`, 21 December 2026).
+ */
+.bt-hush {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background: #24160c80;
+}
+
 .bt-book {
   position: absolute;
   transform-origin: 0 0;

@@ -23,6 +23,7 @@
     "guard": "bun tools/paidGuard.ts",
     "paid": "bun scripts/paid-queue.mjs",
     "perf": "bun tools/perf.ts",
+    "picture-key": "bun tools/pictureKey.ts",
     "media": "bun tools/pushMedia.ts",
     "previews": "bun tools/previews.ts",
     "share": "bun tools/share.ts",

@@ -5,6 +5,7 @@ import { App } from "./App";
 import { BackgroundMusic } from "./components/BackgroundMusic";
 import { MenuRipples } from "./components/MenuRipples";
 import { PageTime } from "./lib/analytics";
+import { PictureKeys } from "./components/PictureKeys";
 import { PlaytimeLock } from "./components/PlaytimeLock";
 import { ScreenHint } from "./components/ScreenHint";
 import { SeoHead } from "./components/SeoHead";
@@ -36,6 +37,7 @@ createRoot(document.getElementById("root")!).render(
       <SoundLoading />
       <MenuRipples />
       <PageTime />
+      <PictureKeys />
     </BrowserRouter>
   </StrictMode>,
 );

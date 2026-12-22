@@ -30,6 +30,7 @@ import { useFigure } from "@/lib/common";
 import { type EnglishFirst, type Localized, type Texts, useT } from "@/lib/language";
 import { CALENDAR_TITLE, LEARNING_GAMES, READ_ALOUD_STORIES } from "@/lib/sharedTexts";
 import { afterPageMotion } from "@/lib/pageMotion";
+import { tripleTapSwitch } from "@/lib/pictureKey";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { playChimeNote, playKnock } from "@/lib/sfx";
 import { BOOK_ASPECT, DAILY_TALL, planShelf, type ShelfCell, type ShelfLayout, type ShelfRect, toySpan, railUnder } from "@/lib/shelfLayout";
@@ -294,6 +295,8 @@ function nudge(e: PointerEvent<HTMLElement>) {
 export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<HTMLElement>; legal?: ReactNode }) {
   const navigate = useNavigate();
   const room = useRef<HTMLDivElement>(null);
+  // Three quick taps on the app's name switch the picture keys on or off (src/lib/pictureKey.ts).
+  const [keySwitch] = useState(tripleTapSwitch);
   const [plan, setPlan] = useState<{ layout: ShelfLayout; roomWidth: number; spans: number[]; sign: number } | null>(null);
 
   // The shelf's plan follows the room it has (the screen turned, the window resized).
@@ -380,7 +383,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                * The app's name, painted on a sign in one line: hanging in front of a wide shelf at its far left, over the
                * tops of the books in its top compartment, above an upright one's left end.
                */}
-              <div className="shelf-sign" style={layout.sign && { left: layout.sign.x, top: layout.sign.y }}>
+              <div className="shelf-sign" style={layout.sign && { left: layout.sign.x, top: layout.sign.y }} onPointerDown={keySwitch}>
                 <Logo secretProps={secretProps} />
               </div>
               {/*
@@ -559,9 +562,10 @@ let lastSort: StorySort | undefined;
  * „More Stories“ until 21 December 2026): a stack of books lying flat, one for each sort of the everyday stories
  * (`SORTS`), its short name across its spine on a paper label in one line (`SORT_SPINES`), all in the stories' cloth, and
  * „All Stories“ in two lines on a big sunny yellow tag taped on top (`TagLines`; user choice of four drafts, 21 December
- * 2026: the small cream tag was hardly seen). Once the shelf lies still (`data-light`) the tag lights up softly twice
- * every few seconds and a small glint flashes on its corner – besides the trophy sign's glints the one thing on the
- * shelf that moves by itself (user decision, 21 December 2026), so grown-ups find all the stories. A tap on a book takes
+ * 2026: the small cream tag was hardly seen). Once the shelf lies still (`data-light`) a soft light wanders slowly round
+ * the tag's edge, now and then – besides the trophy sign's glints the one thing on the shelf that moves by itself (user
+ * decision, 21 December 2026, so grown-ups find all the stories; a glow lighting up twice with a glint on its corner,
+ * the first try, blinked too much, user feedback the same day). A tap on a book takes
  * it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies as the stories' book – and opens the game
  * at that sort's cards (`openSort`). A tap on the tag takes the pile's top book and opens the stories' own menu at its
  * top, with every sort and story in their groups – never the shelf's menu (`RoomSearch`), whose map it opened until 21
@@ -663,7 +667,12 @@ function TagLines({ text }: { text: string }) {
       {lines.map((line) => (
         <span key={line}>{line}</span>
       ))}
-      <span className="shelf-story-glint" aria-hidden />
+      {/* The light wandering round its edge: one track across, one up and down, the light itself riding on both. */}
+      <span className="shelf-story-trail" aria-hidden>
+        <span className="shelf-story-trail-y">
+          <span className="shelf-story-trail-light" />
+        </span>
+      </span>
     </span>
   );
 }

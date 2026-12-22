@@ -39,7 +39,7 @@ export function useLevelAddress({
   returnTo,
   pathname,
 }: {
-  modes: { id: string }[] | undefined;
+  modes: { id: string; href?: string }[] | undefined;
   startMode: string | undefined;
   returnTo: string | undefined;
   pathname: string;
@@ -49,8 +49,8 @@ export function useLevelAddress({
   const addressed = useParams().level;
   const levels = !!modes?.length && !startMode && !returnTo;
   const home = levelHome(pathname, levels ? addressed : undefined);
-  /** Whether a level can be played here: one of the cards. */
-  const playable = (id: string) => !!modes?.some((m) => m.id === id);
+  /** Whether a level can be played here: one of the cards, never one that opens another game (`GameMode.href`). */
+  const playable = (id: string) => !!modes?.some((m) => m.id === id && !m.href);
   /** The level the address was last set to or played from, so a change of address the game made itself isn't handled again. */
   const shownLevel = useRef<string | undefined>(undefined);
   // The level a game says is on screen (`useLevelOnScreen`), where it went on by itself; else the card picked.

@@ -17,7 +17,7 @@ import { FILL_CARDS, PICTURE_CARDS, useFitGrid } from "@/lib/fitGrid";
 import { enterKidMode, exitKidMode } from "@/lib/fullscreen";
 import { useT } from "@/lib/language";
 import { codeSoon } from "@/lib/lazyPart";
-import { backFrom, goBack } from "@/lib/goBack";
+import { type BackVisit, backFrom, goBack } from "@/lib/goBack";
 import { levelHref } from "@/lib/levelAddress";
 import { countGame, isPlaytimeOver, usePlaytime } from "@/lib/playtime";
 import { track } from "@/lib/analytics";
@@ -455,7 +455,8 @@ export function GameShell({
     pickedHere.current = true;
     onMode?.(id);
     const href = modes?.find((m) => m.id === id)?.href;
-    if (href) turnTo(href, "forward");
+    // Its way back leads to these cards, the screen seen before (`BackVisit`): Everyday Stories' series books.
+    if (href) turnTo(href, "forward", { backTo: location.pathname } satisfies BackVisit);
     else void start(true, id);
   };
 

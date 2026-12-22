@@ -5,8 +5,9 @@ import type { NextLevel } from "@/components/GameEnd";
 import { PageLoading } from "@/components/PageLoading";
 import type { ParentsNote } from "@/components/ParentsPage";
 import { GameShell, type GameMode, useLeaveGame, useLevelOnScreen } from "@/components/GameShell";
+import { CATEGORIES, bookIdOf } from "@/content/games";
 import { useGameSettings } from "@/lib/common";
-import { useAppLanguage, useT } from "@/lib/language";
+import { type EnglishFirst, useAppLanguage, useT } from "@/lib/language";
 import { PROD } from "@/lib/buildInfo";
 import { afterPageMotion } from "@/lib/pageMotion";
 import { savesData } from "@/lib/pwa";
@@ -17,7 +18,8 @@ import { sortToOpen } from "./openSort";
 import { DEFAULT_EVERYDAY_SETTINGS, EVERYDAY_SETTINGS_KEY } from "./settings";
 import type { EverydayStory, StorySort } from "./stories";
 import { EVERYDAY_PARENTS, EVERYDAY_TRANSLATIONS, EVERYDAY_VOICE, picturesOf } from "./story";
-import previews from "./vorschau/*.webp?glob";
+import storyPreviews from "./vorschau/*.webp?glob";
+import shelfPictures from "../../components/bilder/spine-*.webp?glob";
 
 /** The order of the sorts on the start screen. */
 const SORT_ORDER = Object.keys(SORTS) as StorySort[];
@@ -40,11 +42,44 @@ const PLAYED = STORY_ENTRIES.filter((entry) => shownPages(entry) > 0).sort((a, b
 /** Each story's number of pages as its book shows them. */
 const PAGE_COUNT: Record<string, number> = Object.fromEntries(PLAYED.map((entry) => [entry.id, shownPages(entry)]));
 
+/**
+ * The other read-aloud books of the shelf's series (`Game.series`: Abstillen, Schnullerfee, Kita …), the first sort of
+ * this menu (user request, 21 December 2026: „All Stories“ should hold every read-aloud story): a card each, its book's
+ * spine picture, turning the page to that book, whose way back leads here (`GameMode.href`, a `BackVisit`).
+ */
+const SERIES_BOOKS = CATEGORIES.flatMap((c) => c.games).filter((g) => g.series && !g.stack && !g.unfinished);
+
+/** A series book's card id, never one of a story's. */
+const bookCard = (href: string) => `book-${bookIdOf(href)}`;
+
+/** The cards' pictures: the stories' cuts, and the series books' spines under their cards' ids. */
+const previews: Record<string, string> = {
+  ...storyPreviews,
+  ...Object.fromEntries(
+    SERIES_BOOKS.flatMap((g) => {
+      const spine = shelfPictures[`spine-${bookIdOf(g.href)}.webp`];
+      return spine ? [[`${bookCard(g.href)}.webp`, spine]] : [];
+    }),
+  ),
+};
+
+/** The name over the series books' cards. */
+const SERIES_SORT: EnglishFirst = {
+  en: "Big steps",
+  de: "Große Schritte",
+  zh: "成长的大步",
+  hi: "बड़े कदम",
+  es: "Grandes pasos",
+  ar: "خطوات كبيرة",
+  ru: "Большие шаги",
+};
+
 /** A story's title, in every app language (`names.ts`). */
 const titleOf = (entry: { id: string }) => STORY_TITLES[entry.id];
 
 /**
- * „Everyday Stories“ (idea U-01): one card per story with its picture, grouped by sort („On the go“, „Fear“ …, named once
+ * „Everyday Stories“ (idea U-01), the menu of every read-aloud story: first the series' other books („Big steps“, each
+ * opening its own book), then one card per story with its picture, grouped by sort („On the go“, „Fear“ …, named once
  * over their cards); a card opens its story as a book read page by page (`ChapterBook`), its sections headed by their
  * names only, and the last page ends with the story's trophy. The corner goes back to the cards.
  */
@@ -52,7 +87,14 @@ export function EverydayGame() {
   const [settings, update] = useGameSettings(EVERYDAY_SETTINGS_KEY, DEFAULT_EVERYDAY_SETTINGS);
   const t = useT();
   const { id: language } = useAppLanguage();
-  const modes: GameMode[] = PLAYED.map((story) => ({
+  const books: GameMode[] = SERIES_BOOKS.map((g) => ({
+    id: bookCard(g.href),
+    href: g.href,
+    emoji: g.emoji,
+    title: t(g.title),
+    kind: t(SERIES_SORT),
+  }));
+  const stories: GameMode[] = PLAYED.map((story) => ({
     id: story.id,
     emoji: story.emoji,
     title: t(titleOf(story)),
@@ -61,6 +103,7 @@ export function EverydayGame() {
     tag: pagesLabel(PAGE_COUNT[story.id], language),
     ...(story.unlisted && { unlisted: true as const }),
   }));
+  const modes = [...books, ...stories];
   const story = PLAYED.find((s) => s.id === settings.story) ?? PLAYED[0];
   useGlideToSort();
   return (
@@ -69,7 +112,8 @@ export function EverydayGame() {
       title={t(EVERYDAY_TITLE)}
       modes={modes}
       mode={story?.id}
-      onMode={(id) => update({ story: id })}
+      // Only a story is remembered as the one read last: a series book's card turns the page to another book.
+      onMode={(id) => PLAYED.some((s) => s.id === id) && update({ story: id })}
       // A tap on a card waits a moment for its story's text, so the book is drawn before the page turns to it.
       prepare={(id) => {
         const entry = PLAYED.find((s) => s.id === (id ?? story?.id)) ?? story;

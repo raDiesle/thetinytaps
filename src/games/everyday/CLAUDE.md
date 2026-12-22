@@ -16,11 +16,18 @@ On the shelf it is no longer a spine but „All Stories“ („More Stories“ u
 December 2026; `ShelfStack` in `Bookshelf.tsx`): each carries its sort's short name (`SORT_SPINES` in `names.ts`, one
 plain word or two, in every app language – a new sort gets one, and its own cloth in `SORT_COLOURS`), and a tap on it
 opens this menu with `openSort(sort)` in the router state (`openSort.ts`): once the page lies still the menu glides to
-that sort's name (`useGlideToSort`), never reordering the cards. The big yellow tag „All Stories“ on top, which lights up now and then, takes the pile's top book and opens this menu
+that sort's name (`useGlideToSort`), never reordering the cards. The big yellow tag „All Stories“ on top, round whose edge a soft light wanders now and then, takes the pile's top book and opens this menu
 at its top, with every sort (user request, 21 December 2026: „man soll das normale Menü der Stories sehen, nicht das
 Such-Menü“ – until then it opened the shelf's menu at this game). The shelf's menu shows the stories in the same sorts,
 from `STORY_SORTS` in `names.ts` (the cards' order and each story's sort, checked against `EVERYDAY_STORIES`): a new story
 gets its line there.
+
+This menu holds **every read-aloud story** (user request, 21 December 2026): its first sort, „Big steps“
+(`SERIES_SORT`), is a card for each other book of the shelf's series (`Game.series`, never the pile itself nor an
+`unfinished` one, read from `CATEGORIES`), its book's spine picture (`spine-<id>.webp`) and title, id `book-<id>`. Such a
+card carries `GameMode.href` and turns the page to its book with a `BackVisit`, so the book's ✕ comes back here; it is no
+level (`playable`), no story to remember as read last, and „Weiter“ never goes to it. A new book of the series gets its
+card by itself (`everyday.test.ts`).
 
 ## Files
 
