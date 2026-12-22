@@ -261,6 +261,9 @@ export const flapStoriesIdeas: IdeaArea = {
       text: "Damit neue Sorten Platz haben, zeigt die erste Seite des Buchs statt zweier Geschichten zwei Gruppen: „Zum Einschlafen“ (vorlesen, hören, streicheln) und „Wenn es schwer ist“ (eigenes Bett, aufstehen, zu früh wach). Jede Sorte ist eine Gruppe von Karten mit ihrem Namen darüber, wie bei den „Geschichten aus dem Alltag“, kein weiteres Menü davor. Eine Sorte erscheint erst, wenn sie mindestens zwei Geschichten hat.",
       why: "Eltern kommen mit zwei verschiedenen Wünschen: heute Abend etwas Schönes vorlesen oder ein Problem lösen. Beides in einer Reihe würde keiner finden.",
       effort: "S",
+      done: true,
+      partial:
+        "Umgesetzt am 22. Dezember 2026 auf Wunsch: Die erste Seite von „Schlaf gut“ zeigt zwei farbige Bereiche mit Namen wie die Sorten der Startseiten – „Ins eigene Bett“ (die beiden Geschichten, die aufs eigene Bett vorbereiten) und „Gute-Nacht-Geschichten“ (die Klappgeschichten zum Runterkommen). Die Sorte für Gute-Nacht-Geschichten steht schon mit einer Geschichte, weil der Nutzer sie getrennt sehen wollte (`BookSort` in `StoryChoice.tsx`).",
     },
     {
       id: "Q-32",

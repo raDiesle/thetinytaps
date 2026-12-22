@@ -22,6 +22,8 @@ so trophies, play time and the way back find the book (`gameOfPath`).
 
 ## Rules of every flap story
 
+How a new one is built, from its first idea to its registration: `src/components/FLAP-STORIES.md`.
+
 - **The sentence comes first, the flap shows it.** What is under a flap is never more or other than the page's sentence
   says, so the story is understood without a tap. No words, hearts or sparkles come out of a flap.
 - A tap moves a part, the next moves it back, as often as the child likes; a light once put out stays out. Only ▶ (and →)

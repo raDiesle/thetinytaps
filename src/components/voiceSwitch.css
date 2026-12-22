@@ -17,6 +17,8 @@
   right: calc(max(calc(var(--frame, 0px) + 8px), env(safe-area-inset-right)) - 8px);
   z-index: 10;
   display: flex;
+  /* Two notes in a flap book (`FlapSwitch` left of the voice's), as far apart as ⚙️ from the fullscreen note. */
+  gap: 12px;
   /* A tap that just missed the note stays its own, never turning the page or going on. */
   padding: 8px;
 }
@@ -177,4 +179,33 @@
   100% {
     opacity: 0;
   }
+}
+
+/* A flap book's second note (`FlapSwitch`): the same paper, left of the voice's, telling under itself what a tap did. */
+.flap-note {
+  position: relative;
+  display: flex;
+}
+
+.flap-note > .voice-told {
+  top: calc(100% + 4px);
+  right: 0;
+}
+
+.story-flaps-page {
+  fill: #fffaf0;
+  stroke: var(--voice-line);
+  stroke-width: 1.4;
+}
+
+.story-flaps-hole {
+  fill: color-mix(in srgb, var(--ink, #3d3045) 35%, #fffaf0);
+}
+
+/* The finger pointing at the flap while the child moves them: a short, thick round stroke in a fox's soft fur colour. */
+.story-flaps-finger {
+  fill: none;
+  stroke: #d9a57e;
+  stroke-width: 5;
+  stroke-linecap: round;
 }

@@ -52,3 +52,25 @@ export const BED_STORY_BLURB: EnglishFirst = {
   ar: "إلى سريره الخاص، وكتاب بطيّات للمساء",
   ru: "В свою кровать – и книжка с окошками",
 };
+
+/** The sort of the two stories that prepare a child for a bed of its own, in the book's choice (`BookSort`). */
+export const OWN_BED_SORT: EnglishFirst = {
+  en: "A bed of their own",
+  de: "Ins eigene Bett",
+  zh: "睡自己的小床",
+  hi: "अपना अलग बिस्तर",
+  es: "A su propia cama",
+  ar: "النوم في سرير مستقل",
+  ru: "В свою кроватку",
+};
+
+/** The sort of the good-night stories, flap books to wind down with (user request, 22 December 2026; „Gute Nacht Geschichte“ is what parents search for). */
+export const GOOD_NIGHT_SORT: EnglishFirst = {
+  en: "Good-night stories",
+  de: "Gute-Nacht-Geschichten",
+  zh: "晚安故事",
+  hi: "सोने से पहले की कहानियाँ",
+  es: "Cuentos de buenas noches",
+  ar: "حكايات قبل النوم",
+  ru: "Сказки на ночь",
+};

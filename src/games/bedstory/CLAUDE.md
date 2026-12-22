@@ -26,6 +26,10 @@ close and love Tapsi in the little bed and the big one.
 - `bedStory.ts`: the chapters and pages (`BED_STORY`) and the steps of the move as the guides give them (`BED_STEPS`).
 - `bedStoryPictures.ts`: the Gemini prompt of every page (place, light, cast and night clothes, bunny, blanket, chair,
   night light, boat pillow, a safe bed), as the picture queue takes them; a made picture goes on `MADE`.
+- The choice shows its stories in two sorts (Q-31, user request, 22 December 2026), coloured areas with their name on a
+  pill like the start screens' sorts (`BookSort`, `OWN_BED_SORT`, `GOOD_NIGHT_SORT` in `names.ts`): „A bed of their own“
+  (the two stories that prepare a child for its own bed) and „Good-night stories“ (the flap stories for winding down,
+  built as `src/components/FLAP-STORIES.md` says). A new good-night story joins the second sort, never the first.
 - `BedStoryGame.tsx` opens like „Abstillen“ on the choice (`StoryChoice.tsx`, `B0`): one line per story with its picture
   and a „Lesen“ slip telling its pictures and minutes – never its chapters – and the story starts on its first page (user
   request, 23 November 2026; neither has a short version yet). **The second story, „Tapsi's Own Bed“**, out of Mama and

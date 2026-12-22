@@ -1,7 +1,7 @@
 import { type BookStory, StoryBookGame, storyBook } from "@/components/StoryChoice";
 import { byLanguage } from "@/content/texts";
 import { LAST_LIGHT_STORY } from "@/games/lastlight/lastLight";
-import { LAST_LIGHT_KIND, LAST_LIGHT_TITLE } from "@/games/lastlight/names";
+import { LAST_LIGHT_TITLE } from "@/games/lastlight/names";
 import { LAST_LIGHT_FLAP_BOOK, LAST_LIGHT_TRANSLATIONS, LAST_LIGHT_VOICE, lastLightParents, lastLightPictureOf } from "@/games/lastlight/story";
 import { OWN_BED_STORY } from "@/games/ownbed/ownBed";
 import { OWN_BED_KIND, OWN_BED_TITLE } from "@/games/ownbed/names";
@@ -10,7 +10,7 @@ import { recordedVoice } from "@/lib/voice";
 import pictureFiles from "./bilder/*.webp?glob";
 import voiceFiles from "./stimme/**/*.mp3?glob-by-language";
 import { BED_STORY } from "./bedStory";
-import { BED_STORY_BOOK, BED_STORY_KIND, BED_STORY_TITLE } from "./names";
+import { BED_STORY_BOOK, BED_STORY_KIND, BED_STORY_TITLE, GOOD_NIGHT_SORT, OWN_BED_SORT } from "./names";
 
 /** Each page's picture by its file name without extension (`bett-<page id>`). */
 const PICTURES = new Map(Object.entries(pictureFiles).map(([file, url]) => [file.replace(/\.webp$/, ""), url]));
@@ -51,7 +51,8 @@ const OWN_BED: BookStory = {
 const LAST_LIGHT: BookStory = {
   href: "/letztes-licht/",
   level: "letztes-licht",
-  kind: LAST_LIGHT_KIND,
+  // Its sort says what it is („Good-night stories“), so its line names the story alone.
+  kind: LAST_LIGHT_TITLE,
   title: LAST_LIGHT_TITLE,
   chapters: LAST_LIGHT_STORY,
   pictureOf: lastLightPictureOf,
@@ -69,10 +70,14 @@ const LAST_LIGHT: BookStory = {
 /**
  * The book „Sleep Tight“, opening like „Abstillen“ on the choice of its stories (`StoryChoice.tsx`, user request, 23 November
  * 2026): „Tapsi's Big Bed“ from the cot, and „Tapsi's Own Bed“ out of the parents' bed (user request, 24 November 2026),
- * each slip telling its pictures and minutes, never its chapters. A story whose pictures still wait stays out of the
- * built site (`storyBook`).
+ * each slip telling its pictures and minutes, never its chapters. Since 22 December 2026 (user request) in two sorts: the
+ * two stories that prepare a child for a bed of its own, and the good-night stories, flap books to wind down with. A
+ * story whose pictures still wait stays out of the built site (`storyBook`).
  */
-const BOOK = storyBook(BED_STORY_BOOK, "B", [[STORY], [OWN_BED], [LAST_LIGHT]]);
+const BOOK = storyBook(BED_STORY_BOOK, "B", [
+  { name: OWN_BED_SORT, lines: [[STORY], [OWN_BED]] },
+  { name: GOOD_NIGHT_SORT, lines: [[LAST_LIGHT]] },
+]);
 
 /** The browser tab's title on an address of the book: the story's there. */
 export const titleAt = (pathname: string) => BOOK.storyAt(pathname).title;

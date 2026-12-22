@@ -1,11 +1,13 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TapHint } from "@/components/TapHint";
 import { FLAP_MS, type FlapBox, type FlapLight, type FlapPage, type FlapPart, type FlapSound, type FlapThing, nextStep } from "@/lib/flaps";
+import { afterPageMotion } from "@/lib/pageMotion";
+import { useTimers } from "@/lib/timers";
 import { type EnglishFirst, useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
 import { playClick, playPageTurn, playYawn } from "@/lib/sfx";
 import { repeatPause } from "@/lib/spacing";
-import { talking } from "@/lib/voice";
+import { talking, voiceQuiet } from "@/lib/voice";
 import "./flapPicture.css";
 
 /** A story's flaps: what lies on each of its pages and where the parts' pictures are. */
@@ -49,15 +51,18 @@ export function useFlaps(book: FlapBook | undefined, pageId: string) {
   const [steps, setSteps] = useState<Readonly<Record<string, number>>>({});
   const stepsRef = useRef(steps);
   const busyUntil = useRef(0);
+  // The pages on which the child (or a grown-up) has moved something by hand: there the flaps stop moving by themselves.
+  const byHand = useRef(new Set<string>());
   const [yawns] = useState(() => repeatPause());
   const page = book?.pages[pageId];
   const stepOf = useCallback((thing: FlapThing) => steps[`${pageId}/${thing.id}`] ?? 0, [steps, pageId]);
 
-  /** Moves a thing on by one step; false while it still moves (a quick second tap changes nothing). */
+  /** Moves a thing on by one step; false while it still moves (a quick second tap changes nothing). `hand`: a tap or key, not the book itself. */
   const tap = useCallback(
-    (thing: FlapThing): boolean => {
+    (thing: FlapThing, hand = true): boolean => {
       const now = performance.now();
       if (now < busyUntil.current) return false;
+      if (hand) byHand.current.add(pageId);
       busyUntil.current = now + FLAP_MS * 0.8;
       const key = `${pageId}/${thing.id}`;
       const next = nextStep(thing, stepsRef.current[key] ?? 0);
@@ -76,10 +81,18 @@ export function useFlaps(book: FlapBook | undefined, pageId: string) {
     return thing !== undefined && tap(thing);
   }, [page, pageId, tap]);
 
+  /** A thing's step right now, also between two renders (for the flaps moving by themselves). */
+  const stepNow = useCallback((thing: FlapThing) => stepsRef.current[`${pageId}/${thing.id}`] ?? 0, [pageId]);
+  /** Whether something on this page was moved by hand. */
+  const handOn = useCallback(() => byHand.current.has(pageId), [pageId]);
+
   const touched = page?.things.some((thing) => stepOf(thing) > 0) ?? false;
   return {
     page,
+    pageId,
     stepOf,
+    stepNow,
+    handOn,
     tap,
     tapAny,
     /** Whether the child has moved anything in the book yet: after that a page's hint only shows a ring at first. */
@@ -87,6 +100,50 @@ export function useFlaps(book: FlapBook | undefined, pageId: string) {
     /** How dark the paper round the picture is now. */
     dusk: page ? (touched ? (page.duskAfter ?? page.dusk) : page.dusk) : 0,
   };
+}
+
+/** How long the flaps that move by themselves wait after the page's sentence was read, in ms. */
+export const AUTO_AFTER_LINE_MS = 900;
+/** The least time a page lies still before its flaps move by themselves: a grown-up reading the sentence aloud (or the voice switched off). */
+export const AUTO_READ_MS = 3200;
+/** From one step to the next while the flaps move by themselves: the paper moving (`FLAP_MS`) and a calm breath to look. */
+export const AUTO_STEP_MS = 2600;
+
+/**
+ * The flaps moving by themselves (user request, 22 December 2026: a switch beside the voice's note, `FlapSwitch`, „wenn
+ * aus, muss man die Klappfunktionen nicht selbst aktivieren, sondern sie aktivieren sich automatisch; default manuell“).
+ * Once the page lies still and its sentence has been read – by the voice, or the time a grown-up takes to read it –
+ * each thing on the page goes through its steps once, one after the other, calmly, as a hand would move it, and stops
+ * at its last step (somebody asleep behind an open door). A tap by hand takes over: from then on that page waits for
+ * the child. Nothing here turns the page; that stays ▶'s.
+ */
+export function useAutoFlaps(flaps: ReturnType<typeof useFlaps>, on: boolean) {
+  const { later, clearAll } = useTimers();
+  const { page, pageId, stepNow, handOn, tap } = flaps;
+  useEffect(() => {
+    if (!on || !page || page.things.length === 0) return;
+    const since = performance.now();
+    /** The next step of the first thing not at its end yet, then the one after it. */
+    const step = () => {
+      if (handOn()) return;
+      const thing = page.things.find((t) => stepNow(t) < t.steps.length - 1);
+      if (!thing) return;
+      // A tap still moving (a key's) leaves the paper be for a moment.
+      if (!tap(thing, false)) later(step, 400);
+      else later(step, AUTO_STEP_MS);
+    };
+    /** Waits until the page's sentence is read, then starts. */
+    const waitForLine = () => {
+      if (handOn()) return;
+      if (performance.now() - since < AUTO_READ_MS || !voiceQuiet()) later(waitForLine, 250);
+      else later(step, AUTO_AFTER_LINE_MS);
+    };
+    const stop = afterPageMotion(waitForLine);
+    return () => {
+      stop();
+      clearAll();
+    };
+  }, [on, page, pageId, stepNow, handOn, tap, later, clearAll]);
 }
 
 /**
@@ -101,6 +158,7 @@ export function FlapPicture({
   picture,
   flaps,
   onMiss,
+  auto = false,
 }: {
   book: FlapBook;
   pageId: string;
@@ -109,6 +167,8 @@ export function FlapPicture({
   flaps: ReturnType<typeof useFlaps>;
   /** A tap on something that still moves. */
   onMiss: (x?: number, y?: number) => void;
+  /** The flaps move by themselves (`useAutoFlaps`): no hint points at them. */
+  auto?: boolean;
 }) {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
@@ -127,7 +187,7 @@ export function FlapPicture({
   // The hint says what can be tapped until the child has moved it; the first one in the book with its hand at once.
   const [knewAtStart] = useState(flaps.known);
   const things = flaps.page?.things ?? [];
-  const hinted = things.find((thing) => flaps.stepOf(thing) === 0);
+  const hinted = auto ? undefined : things.find((thing) => flaps.stepOf(thing) === 0);
 
   const press = (thing: FlapThing, x?: number, y?: number) => {
     if (!flaps.tap(thing)) onMiss(x, y);

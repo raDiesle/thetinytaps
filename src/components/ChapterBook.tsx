@@ -1,6 +1,7 @@
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DevTag } from "@/components/DevTag";
-import { type FlapBook, FlapPicture, useFlaps, usePartsAhead } from "@/components/FlapPicture";
+import { type FlapBook, FlapPicture, useAutoFlaps, useFlaps, usePartsAhead } from "@/components/FlapPicture";
+import { FlapSwitch } from "@/components/FlapSwitch";
 import { GameEnd, type NextLevel } from "@/components/GameEnd";
 import { useInnerBack } from "@/components/GameShell";
 import { FOR_PARENTS, type ParentsNote, ParentsPage } from "@/components/ParentsPage";
@@ -193,7 +194,8 @@ export function ChapterBook({
   useStepAddress(forParents ? pages.length + 1 : index + 1);
   const { effects, ripple } = useTapFeedback();
 
-  const [stored, store] = useStoredSettings(VOICE_KEY, { voice: true });
+  // `flapsByHand`: a flap book's flaps wait for a tap (the default), else they move by themselves (`FlapSwitch`).
+  const [stored, store] = useStoredSettings(VOICE_KEY, { voice: true, flapsByHand: true });
   const reading = voice !== undefined && stored.voice;
   const sentenceOf = useCallback((page: StoryPage) => translation?.pages[page.id] ?? page.text, [translation]);
   /** The language a page's sentence is shown in: the app's where it is translated, else the book's first. */
@@ -221,6 +223,8 @@ export function ChapterBook({
   }, [voice, reading, said, saidIn, english, aheadKey]);
 
   const flaps = useFlaps(flapBook, pages[index].id);
+  const autoFlaps = flapBook !== undefined && !stored.flapsByHand;
+  useAutoFlaps(flaps, autoFlaps && !forParents);
   const partsAhead = flapBook?.pages[pages[index + 1]?.id];
   usePartsAhead(flapBook, partsAhead ? partsOf(partsAhead) : []);
 
@@ -293,7 +297,7 @@ export function ChapterBook({
       {flapBook && <div className="fp-dusk" style={{ opacity: flaps.dusk }} />}
       <div className="cb-picture-room">
         {flapBook ? (
-          <FlapPicture key={page.id} book={flapBook} pageId={page.id} picture={picture} flaps={flaps} onMiss={miss} />
+          <FlapPicture key={page.id} book={flapBook} pageId={page.id} picture={picture} flaps={flaps} onMiss={miss} auto={autoFlaps} />
         ) : picture ? (
           <img key={page.id} className="cb-picture" src={picture} alt="" draggable={false} />
         ) : (
@@ -356,7 +360,13 @@ export function ChapterBook({
           <PrintedArrow to="next" />
         </button>
       )}
-      {voice && <VoiceSwitch on={stored.voice} onToggle={() => store({ voice: !stored.voice })} />}
+      {voice && (
+        <VoiceSwitch
+          on={stored.voice}
+          onToggle={() => store({ voice: !stored.voice })}
+          beside={flapBook && <FlapSwitch byHand={stored.flapsByHand} onToggle={() => store({ flapsByHand: !stored.flapsByHand })} />}
+        />
+      )}
       {/* One story: only „Nochmal“, small in the corners, so the last picture stays free; with a next story „Weiter“ shows its picture. */}
       {last && <GameEnd delayMs={600} onAgain={onAgain} corners={!next} next={next} level={level} trophy={trophy} />}
       {forParents && parents && <ParentsPage title={parents.title} note={parents.note} onBack={closeParents} />}

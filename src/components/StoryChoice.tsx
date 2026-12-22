@@ -1,4 +1,4 @@
-import { type PointerEvent, type ReactNode, useEffect, useState } from "react";
+import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ChapterBook, type StoryChapter, type StoryTranslation, withPictures } from "@/components/ChapterBook";
 import { DevTag } from "@/components/DevTag";
@@ -84,6 +84,16 @@ const SIZE = {
 /** The start slip's word where a story has one version only. */
 const READ_STORY = { en: "Read", de: "Lesen", zh: "开始读", hi: "पढ़ें", es: "Leer", ar: "ابدؤوا القراءة", ru: "Читать" };
 
+/**
+ * A sort of a book's stories under a name of its own, as the start screens' sorts (user request, 22 December 2026:
+ * „Sleep Tight“ shows its good-night stories apart from the two that prepare a child for a bed of its own).
+ */
+export interface BookSort {
+  name: Texts;
+  /** Its lines, one per story with its versions. */
+  lines: BookStory[][];
+}
+
 /** A chapter book worked out once from its stories (`storyBook`), what its page and its game need. */
 export interface StoryBookPlan {
   /** The book's name over its choice (its name on the shelf). */
@@ -92,6 +102,8 @@ export interface StoryBookPlan {
   code: string;
   /** The lines players see: one per story, its versions side by side on it. */
   lines: BookStory[][];
+  /** The same lines in their sorts, where the book has named sorts; a sort with no line players see is left out. */
+  sorts: { name: Texts; lines: BookStory[][] }[];
   /** A story's chapters and pages as players read them. */
   read: Map<BookStory, { chapters: StoryChapter[]; pages: StoryChapter["pages"] }>;
   /** The story an address names: the one at that address, else the book's first. */
@@ -104,16 +116,21 @@ export interface StoryBookPlan {
  * whose pictures are all still waiting is left out of the built site, while the dev server shows it with its
  * placeholders (root CLAUDE.md, „Players never see a picture that isn't made yet“).
  */
-export function storyBook(name: Texts, code: string, written: BookStory[][]): StoryBookPlan {
+export function storyBook(name: Texts, code: string, given: BookStory[][] | BookSort[]): StoryBookPlan {
+  const named = given.filter((sort): sort is BookSort => !Array.isArray(sort));
+  const written = named.length > 0 ? named.flatMap((sort) => sort.lines) : (given as BookStory[][]);
   const read = new Map(
     written.flat().map((story) => {
       const chapters = withPictures(story.chapters, story.pictureOf);
       return [story, { chapters, pages: chapters.flatMap((c) => c.pages) }] as const;
     }),
   );
-  const lines = written.map((line) => line.filter((story) => (read.get(story)?.pages.length ?? 0) > 0)).filter((line) => line.length > 0);
+  const shown = (lines: BookStory[][]) =>
+    lines.map((line) => line.filter((story) => (read.get(story)?.pages.length ?? 0) > 0)).filter((line) => line.length > 0);
+  const lines = shown(written);
+  const sorts = named.map((sort) => ({ name: sort.name, lines: shown(sort.lines) })).filter((sort) => sort.lines.length > 0);
   const storyAt = (pathname: string) => lines.flat().find((s) => s.href === (pathname.endsWith("/") ? pathname : `${pathname}/`)) ?? written[0][0];
-  return { name, code, lines, read, storyAt };
+  return { name, code, lines, sorts, read, storyAt };
 }
 
 /** A chapter book's game: it opens at once on the choice of its stories, and ✕ goes back to the shelf. */
@@ -273,51 +290,69 @@ function Choice({
     // Enter, Space or a screen reader, which send no pointer.
     onClick: noPointerClick(() => onRead(story)),
   });
+  /** One story's line: its picture, its name and its start slips. */
+  const lineOf = (line: BookStory[]) => {
+    const [story] = line;
+    const cover = story.pictureOf(story.cover);
+    const kind = t(story.kind);
+    const title = t(story.title);
+    return (
+      <li key={story.href} className="cb-story" data-tone={story.tone ?? "warm"}>
+        <button type="button" className="cb-story-open" data-tap aria-label={kind === title ? kind : `${kind}: ${title}`} {...press(story)} />
+        <div className="cb-story-body">
+          <span className="cb-story-picture" aria-hidden>
+            {cover && <img src={cover} alt="" draggable={false} decoding="async" />}
+          </span>
+          <span className="cb-story-name" aria-hidden>
+            <span className="cb-story-kind">{kind}</span>
+            {title !== kind && <span className="cb-story-title">{title}</span>}
+          </span>
+          {/* Where to start: one slip per version, with its pictures and minutes. */}
+          <span className="cb-story-starts">
+            {line.map((version) => {
+              const label = t(line.length > 1 && version.version ? version.version : READ_STORY);
+              const size = sizeOf(version);
+              return (
+                <button key={version.href} type="button" className="cb-story-start" data-tap aria-label={`${kind}, ${label}: ${size}`} {...press(version)}>
+                  <span className="cb-story-start-label">{label}</span>
+                  <span className="cb-story-start-size">{size}</span>
+                </button>
+              );
+            })}
+          </span>
+        </div>
+      </li>
+    );
+  };
   return (
     <div className="cb-play cb-contents cb-stories" onPointerDown={(e) => onMiss(e.clientX, e.clientY)}>
       <h2 className="cb-contents-title">{t(book.name)}</h2>
-      <ol className="cb-story-list" data-lines={book.lines.length}>
-        {book.lines.map((line) => {
-          const [story] = line;
-          const cover = story.pictureOf(story.cover);
-          const kind = t(story.kind);
-          const title = t(story.title);
-          return (
-            <li key={story.href} className="cb-story" data-tone={story.tone ?? "warm"}>
-              <button type="button" className="cb-story-open" data-tap aria-label={kind === title ? kind : `${kind}: ${title}`} {...press(story)} />
-              <div className="cb-story-body">
-                <span className="cb-story-picture" aria-hidden>
-                  {cover && <img src={cover} alt="" draggable={false} decoding="async" />}
-                </span>
-                <span className="cb-story-name" aria-hidden>
-                  <span className="cb-story-kind">{kind}</span>
-                  {title !== kind && <span className="cb-story-title">{title}</span>}
-                </span>
-                {/* Where to start: one slip per version, with its pictures and minutes. */}
-                <span className="cb-story-starts">
-                  {line.map((version) => {
-                    const label = t(line.length > 1 && version.version ? version.version : READ_STORY);
-                    const size = sizeOf(version);
-                    return (
-                      <button
-                        key={version.href}
-                        type="button"
-                        className="cb-story-start"
-                        data-tap
-                        aria-label={`${kind}, ${label}: ${size}`}
-                        {...press(version)}
-                      >
-                        <span className="cb-story-start-label">{label}</span>
-                        <span className="cb-story-start-size">{size}</span>
-                      </button>
-                    );
-                  })}
-                </span>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      {book.sorts.length > 0 ? (
+        // In sorts: each an area of its own colour with its name on a white pill, its lines in up to two rows side by
+        // side on a wide screen, the sorts one under the other on an upright one – as wide or tall as its lines need.
+        <div
+          className="cb-sorts"
+          style={
+            {
+              "--cb-sort-cols": book.sorts.map((sort) => `${Math.ceil(sort.lines.length / 2)}fr`).join(" "),
+              "--cb-sort-rows": book.sorts.map((sort) => `${sort.lines.length}fr`).join(" "),
+            } as CSSProperties
+          }
+        >
+          {book.sorts.map((sort, i) => (
+            <section key={i} className="cb-sort" aria-label={t(sort.name)}>
+              <h3 className="cb-sort-name">{t(sort.name)}</h3>
+              <ol className="cb-sort-lines" data-lines={sort.lines.length}>
+                {sort.lines.map(lineOf)}
+              </ol>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <ol className="cb-story-list" data-lines={book.lines.length}>
+          {book.lines.map(lineOf)}
+        </ol>
+      )}
       <DevTag code={`${book.code}0`} id="inhalt" />
       {children}
     </div>

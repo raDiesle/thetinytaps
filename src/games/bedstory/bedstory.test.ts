@@ -164,3 +164,15 @@ describe("Tapsi's Big Bed", () => {
     }
   });
 });
+
+// „Sleep Tight“ shows its stories in two sorts (Q-31, user request, 22 December 2026): the two that prepare a child for
+// a bed of its own, and the good-night stories, which are only for winding down. A new good-night story joins the second.
+describe("the sorts of Sleep Tight", () => {
+  test("the own-bed stories and the good-night stories stand apart, named in every app language", async () => {
+    const { GOOD_NIGHT_SORT, OWN_BED_SORT } = await import("./names");
+    const code = await Bun.file(new URL("./BedStoryGame.tsx", import.meta.url)).text();
+    expect(code).toMatch(/\{ name: OWN_BED_SORT, lines: \[\[STORY\], \[OWN_BED\]\] \}/);
+    expect(code).toMatch(/\{ name: GOOD_NIGHT_SORT, lines: \[\[LAST_LIGHT\]/);
+    for (const sort of [OWN_BED_SORT, GOOD_NIGHT_SORT]) expect(Object.keys(sort).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
+  });
+});

@@ -100,3 +100,28 @@ export const FLAP_MS = 900;
 /** The darkness from which on the words and arrows are printed in light ink; between it and `DARKEST_BY_DAY` neither ink reads well. */
 export const LIGHT_INK_FROM = 0.7;
 export const DARKEST_BY_DAY = 0.42;
+
+/** Cut-outs are square pictures: a box as wide as `w` percent of the 4 : 3 page and, so it is square, a third higher in percent. */
+export const square = (x: number, y: number, w: number): FlapBox => ({ x, y, w, h: (w * 4) / 3 });
+
+/**
+ * Somebody going to bed behind a flap, one tap after the other: shut with the light on; open, and they yawn; shut again,
+ * and the light goes out; open once more, and they sleep. From then on it only opens and shuts – a light once out stays out.
+ */
+export function bedtime(
+  who: string,
+  { flap, over, inside, move, glow, dark }: { flap: string; over: FlapBox; inside: FlapBox; move: FlapMove; glow: FlapBox; dark: FlapBox },
+): FlapThing {
+  return {
+    id: who,
+    spot: over,
+    steps: [["shut"], ["open", "yawn"], ["shut", "light"], ["open"]],
+    again: 2,
+    lights: [{ box: glow, on: [0, 1], dark }],
+    parts: [
+      { picture: `${who}-wach`, box: inside, seen: [0, 1], covered: true },
+      { picture: `${who}-schlaeft`, box: inside, seen: [2, 3], covered: true },
+      { picture: flap, box: over, move, moved: [1, 3] },
+    ],
+  };
+}

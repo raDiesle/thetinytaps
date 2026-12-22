@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
+import { checkFlapStory } from "@/components/flapStoryChecks";
 import { gameOfPath } from "@/lib/trophies";
 import { DARKEST_BY_DAY, type FlapBox, LIGHT_INK_FROM, nextStep, partsOf } from "@/lib/flaps";
 import { LAST_LIGHT_AR } from "./ar";
@@ -8,7 +9,7 @@ import { LAST_LIGHT_ES } from "./es";
 import { LAST_LIGHT_HI } from "./hi";
 import { LAST_LIGHT_FLAPS, LAST_LIGHT_PAGES, LAST_LIGHT_STORY, REFRAIN } from "./lastLight";
 import { LAST_LIGHT_PICTURE_QUEUE, lastLightPicture, PARTS, partFile, pictureFile, promptOf } from "./lastLightPictures";
-import { LAST_LIGHT_KIND, LAST_LIGHT_TITLE } from "./names";
+import { LAST_LIGHT_TITLE } from "./names";
 import { LAST_LIGHT_PARENTS } from "./parents";
 import { LAST_LIGHT_RU } from "./ru";
 import { LAST_LIGHT_ZH } from "./zh";
@@ -128,7 +129,7 @@ describe("The Last Light in the Forest", () => {
       expect(tale.parents.length, lang).toBe(LAST_LIGHT_PARENTS.length);
       const name = TAPSI[lang as keyof typeof TAPSI];
       for (const page of LAST_LIGHT_PAGES) if (page.text.includes("Tapsi")) expect(tale.pages[page.id], `${lang} ${page.id}`).toContain(name);
-      for (const names of [LAST_LIGHT_TITLE, LAST_LIGHT_KIND]) expect(names[lang as keyof typeof names], lang).toBeTruthy();
+      expect(LAST_LIGHT_TITLE[lang as keyof typeof LAST_LIGHT_TITLE], lang).toBeTruthy();
       if (lang !== "de" && lang !== "es")
         expect([...Object.values(tale.pages), ...Object.values(tale.chapters), ...tale.parents].join(" "), lang).not.toMatch(/[A-Za-z]/);
     }
@@ -138,5 +139,17 @@ describe("The Last Light in the Forest", () => {
   test("its address belongs to the book Sleep Tight", () => {
     expect(gameOfPath("/letztes-licht/")).toBe(gameOfPath("/grosses-bett/"));
     expect(gameOfPath("/letztes-licht/")).toBeTruthy();
+  });
+});
+
+// The checks every flap story shares (src/components/FLAP-STORIES.md), run on the first one too so they stay true to it.
+describe("The Last Light in the Forest, as every flap story", () => {
+  checkFlapStory({
+    chapters: LAST_LIGHT_STORY,
+    translations: TRANSLATIONS,
+    refrain: { en: REFRAIN, ...REFRAINS },
+    stations: ["eichhoernchen", "schmetterling", "hummel", "reh", "schnecke", "enten", "meisen", "specht"],
+    intro: 1, // Papa lights the lantern on its second page, before the guide asked for two quiet ones
+    parents: LAST_LIGHT_PARENTS,
   });
 });

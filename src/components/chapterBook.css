@@ -469,3 +469,127 @@
 .cb-story-list[data-lines="1"] .cb-story-start {
   --slip: max(13px, min(7cqh, 2.6cqw));
 }
+
+/*
+ * A book whose stories come in sorts (`BookSort`, „Sleep Tight“: a bed of one's own, good-night stories; user request,
+ * 22 December 2026): each sort an area of its own soft colour, edged in a darker shade of it that also colours its name
+ * on a white pill over its top edge, as the start screens' sorts (start-screen.css). Upright, the sorts stand one under
+ * the other, each as tall as its lines need; on a wide screen side by side, each holding its lines in up to two rows,
+ * as wide as its columns need (`--cb-sort-cols`, `--cb-sort-rows` from `StoryChoice`).
+ */
+.cb-sorts {
+  flex: 1 1 0;
+  min-height: 0;
+  width: min(100%, 1400px);
+  display: grid;
+  grid-template-rows: var(--cb-sort-rows);
+  gap: clamp(18px, 3.4vh, 30px) clamp(12px, 2vw, 24px);
+  /* Room above the first sort for its name, which reaches out over its edge. */
+  padding-top: clamp(8px, 1.6vh, 14px);
+}
+
+@media (min-aspect-ratio: 1 / 1) {
+  .cb-sorts {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: var(--cb-sort-cols);
+  }
+}
+
+.cb-sort {
+  --cb-sort-bg: #f4d995;
+  --cb-sort-ink: #9a6a0e;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  padding: clamp(14px, 2.6vh, 22px) clamp(6px, 1vw, 12px) clamp(6px, 1vw, 12px);
+  border: 3px solid var(--cb-sort-ink);
+  border-radius: 22px;
+  background: var(--cb-sort-bg);
+}
+
+/* The sorts' hues lie far apart: a warm yellow for the bed's guides, a night lilac for the good-night stories. */
+.cb-sort:nth-child(2n) {
+  --cb-sort-bg: #d6c6ec;
+  --cb-sort-ink: #6b4b9a;
+}
+
+.cb-sort-name {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  translate: 0 -55%;
+  margin: 0;
+  padding: 2px 14px;
+  border: 3px solid var(--ink, #3d3045);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cb-sort-ink);
+  font-size: clamp(13px, 2.3vh, 19px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cb-sort-lines {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(6px, 1.6vh, 14px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-aspect-ratio: 1 / 1) {
+  .cb-sort-lines {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .cb-sort-lines[data-lines="1"] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* Beside its name, a picture in a sort keeps the print's 4 : 3: cut to a tall strip, it showed half a bed. */
+.cb-sort-lines .cb-story {
+  --pic-h: min(calc(100cqh - 2 * var(--pad)), calc(56cqw * 3 / 4));
+  --pic-w: calc(var(--pic-h) * 4 / 3);
+}
+
+.cb-sort-lines .cb-story-picture {
+  align-self: center;
+}
+
+/* A line taller than wide in a sort shows its picture on top, across the line, the name and slips under it. */
+@container (max-aspect-ratio: 5 / 4) {
+  .cb-sort-lines .cb-story-body {
+    --pic-w: calc(100cqw - 2 * var(--pad));
+    --pic-h: min(calc(var(--pic-w) * 3 / 4), 52cqh);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .cb-sort-lines .cb-story-picture {
+    grid-row: auto;
+  }
+
+  .cb-sort-lines .cb-story-name {
+    justify-content: flex-start;
+  }
+
+  .cb-sort-lines .cb-story-kind {
+    font-size: min(9cqw, 6.5cqh);
+  }
+
+  .cb-sort-lines .cb-story-title {
+    font-size: min(6cqw, 4.2cqh);
+  }
+
+  .cb-sort-lines .cb-story-start {
+    --slip: max(12px, min(5.6cqw, 4.6cqh));
+  }
+}

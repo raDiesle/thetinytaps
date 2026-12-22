@@ -1,5 +1,5 @@
 import type { StoryChapter } from "@/components/ChapterBook";
-import type { FlapBox, FlapMove, FlapPage, FlapThing } from "@/lib/flaps";
+import { bedtime, type FlapPage, square } from "@/lib/flaps";
 
 // „The Last Light in the Forest“ (idea Q-03, December 2026): the app's first flap story (`FlapPicture.tsx`, idea Q-01)
 // and its first one for falling asleep. Tapsi and Papa walk home through the evening forest with a lantern. Behind every
@@ -31,31 +31,6 @@ export interface LastLightPage extends FlapPage {
 
 /** The sentence that comes back on every page where a light goes out. */
 export const REFRAIN = "Good night. See you tomorrow.";
-
-/** Cut-outs are square pictures: a box as wide as `w` percent of the 4 : 3 page and, so it is square, a third higher in percent. */
-const square = (x: number, y: number, w: number): FlapBox => ({ x, y, w, h: (w * 4) / 3 });
-
-/**
- * Somebody going to bed behind a flap, one tap after the other: shut with the light on; open, and they yawn; shut again,
- * and the light goes out; open once more, and they sleep. From then on it only opens and shuts – a light once out stays out.
- */
-function bedtime(
-  who: string,
-  { flap, over, inside, move, glow, dark }: { flap: string; over: FlapBox; inside: FlapBox; move: FlapMove; glow: FlapBox; dark: FlapBox },
-): FlapThing {
-  return {
-    id: who,
-    spot: over,
-    steps: [["shut"], ["open", "yawn"], ["shut", "light"], ["open"]],
-    again: 2,
-    lights: [{ box: glow, on: [0, 1], dark }],
-    parts: [
-      { picture: `${who}-wach`, box: inside, seen: [0, 1], covered: true },
-      { picture: `${who}-schlaeft`, box: inside, seen: [2, 3], covered: true },
-      { picture: flap, box: over, move, moved: [1, 3] },
-    ],
-  };
-}
 
 /** The story, in three parts: setting out, the forest going to sleep, at home. */
 export const LAST_LIGHT_STORY: (StoryChapter & { pages: LastLightPage[] })[] = [

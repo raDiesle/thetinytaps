@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type PointerEvent, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useState } from "react";
 import { useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
 import { useTimers } from "@/lib/timers";
@@ -42,7 +42,16 @@ export const VOICE_TOLD_MS = 1800;
  * what it did, on a small slip under the note („Voice off“ / „Voice on“, `VOICE_TOLD_MS`; user request, 12 December
  * 2026), so a grown-up is sure without studying the sign.
  */
-export function VoiceSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+export function VoiceSwitch({
+  on,
+  onToggle,
+  beside,
+}: {
+  on: boolean;
+  onToggle: () => void;
+  /** Another note of the story's own, hanging just left of it (a flap book's `FlapSwitch`). */
+  beside?: ReactNode;
+}) {
   const t = useT();
   const { later, clearAll } = useTimers();
   // What the last tap did, shown for a moment; `n` counts the taps, so a second tap starts the slip anew.
@@ -75,6 +84,7 @@ export function VoiceSwitch({ on, onToggle }: { on: boolean; onToggle: () => voi
 
   return (
     <div className="voice-corner" onPointerDown={(e) => e.stopPropagation()}>
+      {beside}
       <button type="button" className="story-voice" aria-pressed={on} aria-label={label} title={label} data-tap-keep {...tapProps(toggle)}>
         <MouthSlider on={on} />
       </button>
