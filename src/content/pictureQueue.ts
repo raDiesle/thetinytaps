@@ -54,8 +54,10 @@ export const ALONE_REASONS = {
   /**
    * A later picture of a story drawn from its first one, keeping the place (Gefühle's stories and days). Proved on
    * 11 November 2026: on 2K sheets of Nano Banana 2.1 the pictures lost what they had to keep (the bunny gone in six of
-   * eight panels, though every panel said so), while Lite alone kept it (research „gemini-bildpreise“, A-33); not tried
-   * on Nano Banana 3's sheets yet.
+   * eight panels, though every panel said so), while Lite alone kept it (research „gemini-bildpreise“, A-33). On
+   * 22 December 2026 Nano Banana 3's 2K sheets kept a room and its figures over four pages better than single pictures
+   * did, at 0.008 $ a picture instead of 0.021 $ (A-86); whether such pictures share sheets from now on is the user's
+   * call, so they stay alone until then.
    */
   "story picture": "drawn from its scene's first picture, so the place stays the same",
 } as const;
