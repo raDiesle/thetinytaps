@@ -15,6 +15,7 @@ import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
 import { RoomSearch } from "@/components/SiteSearch";
 import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
+import { DRAFT_PICK_MS, StoryTagDraft, storyTagDraft } from "@/components/StoryTagDrafts";
 import { TrophySign } from "@/components/TrophySign";
 import { VideoMark } from "@/components/VideoMark";
 import { WhatsNew } from "@/components/WhatsNew";
@@ -31,6 +32,7 @@ import { type EnglishFirst, type Localized, type Texts, useT } from "@/lib/langu
 import { CALENDAR_TITLE, LEARNING_GAMES, READ_ALOUD_STORIES } from "@/lib/sharedTexts";
 import { afterPageMotion } from "@/lib/pageMotion";
 import { tripleTapSwitch } from "@/lib/pictureKey";
+import { useTimers } from "@/lib/timers";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { playChimeNote, playKnock } from "@/lib/sfx";
 import { BOOK_ASPECT, DAILY_TALL, planShelf, type ShelfCell, type ShelfLayout, type ShelfRect, toySpan, railUnder } from "@/lib/shelfLayout";
@@ -557,6 +559,9 @@ function useGroupRails(row: RefObject<HTMLSpanElement | null>, first: number, la
  */
 let lastSort: StorySort | undefined;
 
+/** Pictures of the read-aloud stories for the tag's drafts that show them (`StoryTagDrafts.tsx`). */
+const DRAFT_PICTURES = ["kita", "grosses-bett", "abstillen", "haare-waschen"].map((id) => pictures[`spine-${id}.webp`]).filter((src): src is string => !!src);
+
 /**
  * „All Stories“ (`Game.stack`, user request, 8 December 2026: chosen from six drafts, after a crate with the one book;
  * „More Stories“ until 21 December 2026): a stack of books lying flat, one for each sort of the everyday stories
@@ -586,12 +591,18 @@ function ShelfStack({
   const [light, setLight] = useState(false);
   // Its light waits until the shelf lies still: nothing moves while a book flies back into its gap.
   useEffect(() => afterPageMotion(() => setLight(true)), []);
+  // Drafts of the tag (`?stapel=1` … `4`, StoryTagDrafts.tsx), until the user picks one.
+  const [draft] = useState(storyTagDraft);
+  const [picked, setPicked] = useState(false);
+  const { later } = useTimers();
   return (
     <span className="shelf-story-stack" style={{ "--spines": STACK_SPINES, "--count": STACK_SORTS.length } as CSSProperties}>
       <button
         type="button"
         className="shelf-story-tag"
         data-light={light || undefined}
+        data-draft={draft.variant || undefined}
+        data-picked={picked || undefined}
         title={tag}
         data-tap
         {...loadOnIntent(book.href)}
@@ -600,10 +611,16 @@ function ShelfStack({
           const top = e.currentTarget.parentElement?.querySelector<HTMLElement>(".shelf-story-book");
           if (!top) return;
           lastSort = STACK_SORTS[0];
-          takeFrom(book, top);
+          if (!draft.variant) return takeFrom(book, top);
+          if (picked) return;
+          setPicked(true);
+          later(() => {
+            setPicked(false);
+            takeFrom(book, top);
+          }, DRAFT_PICK_MS);
         }}
       >
-        <TagLines text={tag} />
+        {draft.variant ? <StoryTagDraft variant={draft.variant} worm={draft.worm} text={tag} pictures={DRAFT_PICTURES} /> : <TagLines text={tag} />}
       </button>
       {STACK_SORTS.map((sort, i) => {
         const name = t(SORT_SPINES[sort]);
