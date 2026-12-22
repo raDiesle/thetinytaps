@@ -18,6 +18,7 @@ bun run image ...  # picture with Gemini, see /bild-erzeugen
 bun run paid       # every approved paid request at once (voice queue, cheap pictures, lists the sounds) – only in a Claude cloud session (/paid-queue), see Working here
 bun run media push # takes new MP3s to Cloudflare R2 and out of the working tree before a commit (`pull` fetches the second copy, `check` asks R2 for every listed one main lacks, `repair` uploads missing ones from the second copy), see Architecture
 bun run song ...   # measure a song from Suno, see /musik-erzeugen
+bun run picture-key <key> # which picture a picture key names (three taps on the shelf's name show the keys), see Working here
 bun run perf ...   # how smoothly the games run on a ten-year-old Android phone, see Language and style
 bun run video intro # the YouTube videos' intro as an MP4 into video-out/, frame by frame, see src/video/CLAUDE.md
 bun run ship       # in a Claude cloud session after every finished task: merge into main, push, delete the branch, see Working here
@@ -160,6 +161,15 @@ In a fresh worktree run `bun install` first.
   `<DevTag code id />` (`src/components/DevTag.tsx`) in the bottom right corner, visible only when `DEV`, with a short
   code (topic letter + number, „C07“) and the full id, so feedback can say exactly which scene is meant. A new game of
   that kind mounts one (so far Was gehört zusammen?, Gefühle, Was ist passiert? and the chapter books, `ChapterBook`).
+- **Every painted picture has a key, shown on the live site too** (user request, 22 December 2026): three quick taps on
+  the app's name over the shelf switch on (and off) a 5-letter key in each painted picture's bottom right corner
+  (`src/lib/pictureKey.ts`, `PictureKeys` mounted in `index.tsx`, kept across visits), unique across all games and
+  stories, so feedback on a wrong picture is the key alone. The key comes from the file's path, so a picture drawn again
+  keeps it; `bun run picture-key <key>` names the file and where its prompt is, /management/bilder/ shows each key, and
+  `/bild-erzeugen` says how to fix it. It finds the pictures on screen by their address (`allPictures`, loaded only
+  while the keys show), so a new game needs nothing for it – a picture folder outside the gallery's gets no key until
+  `PICTURE_SOURCES` has it. Two pictures sharing a key: the newer one's path goes into `SALTED`, never another change
+  (`pictureKey.test.ts`).
 - A new or changed script in `scripts/` stays `.mjs` with JSDoc types and passes verify's typecheck of the scripts,
   never `@ts-nocheck` or a loosened option: two of them spend money when they run (voice, image), so a typo must fail
   before it costs credits (`src/verify.test.ts`; code review, November 2026).

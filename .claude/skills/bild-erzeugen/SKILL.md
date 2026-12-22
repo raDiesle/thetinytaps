@@ -113,6 +113,41 @@ many pictures wait in the queue, split the same way, with what forcing would cos
 change or approve (a „Bildvorschläge“ review was removed, user decision, November 2026: the user only wants to know how
 many pictures are open) – never bring a prompt review back there; ask in the session when a prompt needs the user's look.
 
+## Feedback by picture key, and fixing a picture without drawing it anew
+
+**The user names a wrong picture by its key** (user request, 22 December 2026): three quick taps on the app's name over
+the shelf show every painted picture's 5-letter key in its corner, on the live site too (`src/lib/pictureKey.ts`,
+`PictureKeys`). `bun run picture-key <key> …` prints the file and the files naming it – its prompt (a game's
+`prompts/`, `*Pictures.ts`, `picturePrompts.ts`) and its use. Look at the picture and its prompt first, then fix it as
+below, cheapest first; the key stays the same, since it comes from the file's path.
+
+Most faults are one thing in an otherwise good picture (a second bunny, a frowning brow, a missing scarf). Drawing the
+whole picture again from its old prompt draws a new picture with new faults; so a fix keeps the picture and changes
+only that thing (Google's own guide for Gemini's pictures says the same: edit with the picture given, name the one
+change, say what stays):
+1. **By hand** where it is small (a face, a stray thing on a plain background): an SVG over the picture's own pixels, as
+   for faces under Style below. Costs nothing and changes nothing else.
+2. **An edit, not a new prompt**: the picture itself as the only `--ref`, and a prompt that is only the change and what
+   stays – „Using the provided picture, change only <the one thing> to <how it should be>. Keep everything else exactly
+   as it is: the same characters with their poses, faces, clothes and colours, the same things in the same places, the
+   same background, light, style and camera framing (no zoom, no shift).“ Never the old prompt again beside it: a whole
+   scene described anew is drawn anew. One change a request; a second fault is a second edit of the first edit's result.
+   Look at the result beside the old picture, and flicked over it: only the named place may differ.
+3. **Drawn again whole** only where the picture is wrong as a whole (wrong place, wrong action) – with the better prompt
+   (Workflow 4), from the story's reference as always.
+
+Ways of writing a prompt that keep pictures as asked (the rules further down each came from a picture gone wrong):
+- **Say what is there, not what isn't.** A thing named is drawn, even after „no“: „no second bunny“ puts the word bunny
+  into the picture. Describe the wanted state („the chair stands empty“, „the doorway is empty, only the hall's wall
+  behind it“), and keep a „never …“ short and after it, for what went wrong before.
+- **Sentences, not a list of words**: what happens, who stands where, what the picture is for („a page a toddler looks
+  at while it hears: …“). The sentence read under the picture goes in, its action the biggest thing.
+- **One fixed description per recurring character and thing**, kept in code beside the story's prompts
+  (`pacifierStoryPictures.ts`' fairy, `WAS_THERE`) and pasted word for word into every prompt that has it – never
+  retold in other words, which the model reads as another character.
+- **Before keeping, check against a list, not by impression**: count every character, compare each recurring thing
+  with its reference, read the sentence beside it, look at every face's brows (Workflow 3).
+
 ## Batches (the default)
 
 Every request goes through the Gemini Batch API at half the price. It usually takes

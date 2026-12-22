@@ -2,6 +2,7 @@ import { Fragment, memo, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { MenuTop } from "@/components/MenuTop";
 import { allPictures, type GalleryPicture, KIND_TITLES, PICTURE_SOURCES, type PictureSet, type PictureShelf, shelvesOf } from "@/content/pictureGallery";
+import { pictureKey } from "@/lib/pictureKey";
 import { useTitle } from "@/lib/title";
 import "@/styles/ideas.css";
 import "@/styles/pictures.css";
@@ -149,7 +150,13 @@ function SetCard({ set, moving, onOpen }: { set: PictureSet; moving: boolean; on
           </button>
         )}
         {set.members.map((m) => (
-          <button key={m.picture.path} type="button" className="pics-tile" onClick={() => onOpen(m.picture)} title={m.picture.path}>
+          <button
+            key={m.picture.path}
+            type="button"
+            className="pics-tile"
+            onClick={() => onOpen(m.picture)}
+            title={`${pictureKey(m.picture.path)} · ${m.picture.path}`}
+          >
             <img src={m.picture.url} alt={m.picture.stem} loading="lazy" decoding="async" />
             {m.role && <span className="pics-role">{m.role}</span>}
           </button>
@@ -217,7 +224,7 @@ function Viewer({ picture, set, all, onShow }: { picture: GalleryPicture; set?: 
             {copied ? "kopiert ✓" : "Pfad kopieren"}
           </button>
         </p>
-        <p>{[role, natural, `${index + 1} von ${all.length}`].filter(Boolean).join(" · ")}</p>
+        <p>{[`🔑 ${pictureKey(picture.path)}`, role, natural, `${index + 1} von ${all.length}`].filter(Boolean).join(" · ")}</p>
         {set && set.members.length > 1 && (
           <div className="pics-siblings">
             {set.members.map((m) => (

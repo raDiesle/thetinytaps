@@ -30,6 +30,7 @@ import { useFigure } from "@/lib/common";
 import { type EnglishFirst, type Localized, type Texts, useT } from "@/lib/language";
 import { CALENDAR_TITLE, LEARNING_GAMES, READ_ALOUD_STORIES } from "@/lib/sharedTexts";
 import { afterPageMotion } from "@/lib/pageMotion";
+import { tripleTapSwitch } from "@/lib/pictureKey";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { playChimeNote, playKnock } from "@/lib/sfx";
 import { BOOK_ASPECT, DAILY_TALL, planShelf, type ShelfCell, type ShelfLayout, type ShelfRect, toySpan, railUnder } from "@/lib/shelfLayout";
@@ -294,6 +295,8 @@ function nudge(e: PointerEvent<HTMLElement>) {
 export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<HTMLElement>; legal?: ReactNode }) {
   const navigate = useNavigate();
   const room = useRef<HTMLDivElement>(null);
+  // Three quick taps on the app's name switch the picture keys on or off (src/lib/pictureKey.ts).
+  const [keySwitch] = useState(tripleTapSwitch);
   const [plan, setPlan] = useState<{ layout: ShelfLayout; roomWidth: number; spans: number[]; sign: number } | null>(null);
 
   // The shelf's plan follows the room it has (the screen turned, the window resized).
@@ -380,7 +383,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                * The app's name, painted on a sign in one line: hanging in front of a wide shelf at its far left, over the
                * tops of the books in its top compartment, above an upright one's left end.
                */}
-              <div className="shelf-sign" style={layout.sign && { left: layout.sign.x, top: layout.sign.y }}>
+              <div className="shelf-sign" style={layout.sign && { left: layout.sign.x, top: layout.sign.y }} onPointerDown={keySwitch}>
                 <Logo secretProps={secretProps} />
               </div>
               {/*
