@@ -825,5 +825,13 @@ export const allGamesIdeas: IdeaArea = {
       why: "Viele Eltern nutzen ein iPad oder iPhone; ein leerer Ausdruck fiele dort erst beim Drucken auf.",
       effort: "S",
     },
+    {
+      id: "A-86",
+      emoji: "🍌",
+      title: "Geschichtsbilder auf Bögen von Nano Banana 3 versuchen",
+      text: "Bilder einer Geschichte, die nach einer Vorlage gezeichnet werden, gehen heute einzeln zu Gemini („story picture“ in ALONE_REASONS), weil Nano Banana 2.1 auf einem 2K-Bogen am 11. November den Kuschelhasen in sechs von acht Feldern vergaß. Mit Nano Banana 3 ist das nie versucht worden. Einmal versuchen, für etwa 0,06 $: zwei 2K-Bögen mit je vier wartenden Seiten einer Geschichte am selben Ort mit derselben Vorlage, dieselben Seiten einzeln daneben, und vergleichen, ob Raum, Figuren, Fell und Dinge gleich bleiben. Hält der Bogen sie, dürfen Seiten mit denselben Vorlagen einen Bogen teilen.",
+      why: "Am 21. Dezember kosteten rund 1 000 einzelne Geschichtsbilder etwa 19 $, die 20 € Guthaben eines Tages. Auf 2K-Bögen kostete dasselbe Bild etwa 0,0073 statt 0,019 $, gut 60 % weniger (Studie gemini-bildpreise).",
+      effort: "S",
+    },
   ],
 };
