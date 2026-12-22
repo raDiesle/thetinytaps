@@ -170,9 +170,14 @@ describe("Tapsi's Big Bed", () => {
 describe("the sorts of Sleep Tight", () => {
   test("the own-bed stories and the good-night stories stand apart, named in every app language", async () => {
     const { GOOD_NIGHT_SORT, OWN_BED_SORT } = await import("./names");
-    const code = await Bun.file(new URL("./BedStoryGame.tsx", import.meta.url)).text();
-    expect(code).toMatch(/\{ name: OWN_BED_SORT, lines: \[\[STORY\], \[OWN_BED\]\] \}/);
-    expect(code).toMatch(/\{ name: GOOD_NIGHT_SORT, lines: \[\[LAST_LIGHT\]/);
+    const { BOOK } = await import("./book");
+    const hrefs = (name: unknown) =>
+      BOOK.sorts
+        .find((sort) => sort.name === name)
+        ?.lines.flat()
+        .map((story) => story.href);
+    expect(hrefs(OWN_BED_SORT)).toEqual(["/grosses-bett/", "/grosses-bett/eigenes-bett/"]);
+    expect(hrefs(GOOD_NIGHT_SORT)?.[0]).toBe("/letztes-licht/");
     for (const sort of [OWN_BED_SORT, GOOD_NIGHT_SORT]) expect(Object.keys(sort).sort()).toEqual(["ar", "de", "en", "es", "hi", "ru", "zh"]);
   });
 });

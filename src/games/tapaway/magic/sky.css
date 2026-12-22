@@ -1,0 +1,152 @@
+/* „Tippzauber“'s own fireworks (`sky.tsx`): each a few small HTML layers moved only by transform and opacity, or one
+   small canvas drawn by its own loop. Every animation ends within its surprise's `lifeMs` (`sky.test.ts`). */
+
+/* A canvas firework: one small canvas centred on the spot. */
+.tw-sky-canvas {
+  left: calc(var(--box) / -2);
+  top: calc(var(--box) / -2);
+  width: var(--box);
+  height: var(--box);
+}
+
+/* ---------- The ring of crackers: pops running round the spot one after the other, then a bang in its middle. ---------- */
+
+/* A box of no size at the spot, holding the crackers' layers. */
+.tw-sky-cracker {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.tw-sky-cracker > * {
+  position: absolute;
+}
+
+/* The string the crackers hang on: there as they start, burnt away as the last one pops. */
+.tw-sky-fuse {
+  left: calc(var(--s) * -0.5);
+  top: calc(var(--s) * -0.5);
+  width: var(--s);
+  height: var(--s);
+  opacity: 0;
+  animation: tw-sky-fuse 1.4s ease-out backwards;
+}
+
+/* One cracker: a star of light that bangs out and fades. Invisible before and after its own moment. */
+.tw-sky-pop {
+  left: calc(var(--x) - var(--s) * 0.15);
+  top: calc(var(--y) - var(--s) * 0.15);
+  width: calc(var(--s) * 0.3);
+  height: calc(var(--s) * 0.3);
+  opacity: 0;
+  animation: tw-sky-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) var(--delay) backwards;
+}
+
+.tw-sky-pop > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The bang in the middle: a flash of light. */
+.tw-sky-bang {
+  left: calc(var(--s) * -0.45);
+  top: calc(var(--s) * -0.45);
+  width: calc(var(--s) * 0.9);
+  height: calc(var(--s) * 0.9);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--c) 30%, transparent 70%);
+  opacity: 0;
+  animation: tw-sky-bang 0.5s ease-out 1.4s backwards;
+}
+
+/* The bang's sparks: still streaks inside one layer, which grows out from the middle, then sinks and fades – one
+   layer for all of them, as Tippzauber's own little bursts (`.tw-burst`). */
+.tw-sky-ring {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  animation: tw-sky-ring 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) 1.4s backwards;
+}
+
+.tw-sky-streak {
+  position: absolute;
+  left: 0;
+  top: calc(var(--s) * -0.018);
+  width: calc(var(--s) * 0.2);
+  height: calc(var(--s) * 0.036);
+  border-radius: calc(var(--s) * 0.018);
+  background: linear-gradient(90deg, transparent, var(--c) 60%, #fff);
+  transform-origin: 0 50%;
+  transform: rotate(var(--a)) translateX(calc(var(--s) * 0.42));
+}
+
+@keyframes tw-sky-fuse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes tw-sky-pop {
+  0% {
+    transform: scale(0.15) rotate(var(--r));
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1.1) rotate(calc(var(--r) + 20deg));
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.3) rotate(calc(var(--r) + 30deg));
+    opacity: 0;
+  }
+}
+
+@keyframes tw-sky-bang {
+  0% {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes tw-sky-ring {
+  0% {
+    transform: scale(0.1);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(1);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(calc(var(--s) * 0.15)) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-sky-ring,
+  .tw-sky-fuse {
+    display: none;
+  }
+}

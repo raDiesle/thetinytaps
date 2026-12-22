@@ -63,6 +63,11 @@ export const SEEDS: Record<string, number> = {
   "components/schatten": 204,
 };
 
+/** The chance Tippzauber's poster starts with, which picks the thing its four counts (`plakat/drauflos`). */
+const TAP_MAGIC_SEED = 5;
+/** How many entries Tippzauber's bag of surprises holds (`TAP_AWAY_SURPRISES.bag`), which its poster shuffles in place. */
+export const TAP_MAGIC_BAG = 62;
+
 /** Makes `Math.random` start from `seed` in every page opened from now on (mulberry32); returns what ends it. */
 export async function seedRandom(cdp: Cdp, seed: number | undefined): Promise<() => Promise<void>> {
   if (seed === undefined) return async () => {};
@@ -148,14 +153,27 @@ export const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
     }
     await until(cdp, `parseFloat(document.querySelector(".teeth-segment.outer.now > span")?.style.getPropertyValue("--done") ?? "0") >= 0.5`, 30_000);
   },
-  // „Tap Magic“: a firework, a number with as many shapes round it and a letter at once.
+  // „Tap Magic“: a firework, a number with as many things to count round it and a letter with its picture at once.
   "plakat/drauflos": async (cdp) => {
+    // The game picks the thing a digit counts as it starts: the page is loaded again with a seeded chance until then, so
+    // it is the same thing each time, and the real chance comes back before the first key.
+    const { identifier } = await cdp.send<{ identifier: string }>("Page.addScriptToEvaluateOnNewDocument", {
+      source: `(() => { Math.realRandom = Math.random; let a = ${TAP_MAGIC_SEED}; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })()`,
+    });
+    try {
+      await evaluate(cdp, "location.reload(); true");
+      await sleep(2500);
+    } finally {
+      await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+    }
+    await evaluate(cdp, "Math.random = Math.realRandom ?? Math.random; true");
     // A key pressed with chance fixed for its first calls. The first surprise of a fresh bag is a firework when the
-    // shuffle's chance always says „stay“ (`TAP_AWAY_SURPRISES.bag[0]`): two calls place it (`freeSpot`), one fewer
-    // than the bag holds kinds shuffle (37 for 24 kinds and the fireworks twice more – a new kind needs one more here,
-    // a new firework kind three, or the poster shows another surprise), then its warm palette in two rings of round
-    // sparks. The four comes blue with yellow hearts round it at the bottom right, the B orange at the bottom left
-    // (colour, then the two calls of `freeSpot`), so the poster is the same each time and nothing is cut off.
+    // shuffle's chance always says „stay“ (`TAP_AWAY_SURPRISES.bag[0]`, the fireworks first): two calls place it
+    // (`freeSpot`), one fewer than the bag holds entries shuffle (`TAP_MAGIC_BAG`, 62 entries – a new kind changes it,
+    // or the poster shows another surprise), then its warm palette in two rings of round sparks. The four comes blue at
+    // the bottom right (colour, the two calls of `freeSpot`, the plain pop of `ENTRANCES`), the B orange at the bottom
+    // left with its picture on its right (colour, side, `freeSpot`, pop), so the poster is the same each time and
+    // nothing is cut off.
     const pressFixed = (key: string, code: string, fixed: number[]) =>
       evaluate(
         cdp,
@@ -168,11 +186,11 @@ export const PLAYS: Record<string, (cdp: Cdp) => Promise<void | false>> = {
           return true;
         })()`,
       );
-    await pressFixed("-", "Minus", [0.45, 0.3, ...Array(37).fill(0.9999), 0, 0.25, 0]);
+    await pressFixed("-", "Minus", [0.45, 0.3, ...Array(TAP_MAGIC_BAG - 1).fill(0.9999), 0, 0.25, 0]);
     await sleep(250);
-    await pressFixed("4", "Digit4", [0.4, 0.9, 0.15, 0.78, 0.8]);
+    await pressFixed("4", "Digit4", [0.4, 0.88, 0.78, 0]);
     await sleep(250);
-    await pressFixed("b", "KeyB", [0.15, 0.15, 0.85]);
+    await pressFixed("b", "KeyB", [0.15, 0.2, 0.2, 0.85, 0]);
     await sleep(350);
   },
   // The red disc a quarter round, still: every long animation of the run stands at a quarter of it.

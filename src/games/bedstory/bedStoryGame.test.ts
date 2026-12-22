@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { BED_STORIES } from "./BedStoryGame";
+import { BED_STORIES } from "./book";
 
 // A cover naming a chapter rather than a page found no picture on the dev server and, in the built site, broke the whole
 // book: a flap story's `pictureOf` looks the id up among its pages (22 December 2026, „stadt“ and „garten“).

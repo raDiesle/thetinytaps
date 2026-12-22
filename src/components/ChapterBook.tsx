@@ -10,16 +10,18 @@ import { PrintedArrow } from "@/components/PrintedArrow";
 import { FeedbackLayer, useTapFeedback } from "@/components/TapFeedback";
 import { VoiceSwitch } from "@/components/VoiceSwitch";
 import type { TextsLanguageId } from "@/content/texts";
-import { PROD } from "@/lib/buildInfo";
 import { LIGHT_INK_FROM, partsOf } from "@/lib/flaps";
 import { useAppLanguage, useT } from "@/lib/language";
 import { noPointerClick } from "@/lib/press";
 import { playPageTurn, playRandomNote } from "@/lib/sfx";
 import { useStepAddress } from "@/lib/stepAddress";
 import { useStoredSettings } from "@/lib/storage";
+import { withPictures } from "@/lib/storyPages";
 import { screenChanged, screenTap } from "@/lib/tapGuard";
 import { hush, type RecordedVoice, type VoiceLine } from "@/lib/voice";
 import "./chapterBook.css";
+
+export { withPictures };
 
 /** One page of a story book: its picture (found by `pictureOf(id)`) and the sentence a grown-up reads under it. */
 export interface StoryPage {
@@ -374,14 +376,4 @@ export function ChapterBook({
       <FeedbackLayer effects={effects} />
     </div>
   );
-}
-
-/**
- * The chapters as players read them: in the built site a page whose picture isn't made yet is left out, and a chapter
- * left without pages with it, so a story waiting for pictures never shows an empty one (user request, November 2026);
- * with `all` (the dev server) every page stays and the missing ones show their placeholder.
- */
-export function withPictures(chapters: StoryChapter[], pictureOf: (id: string) => string | undefined, all = !PROD): StoryChapter[] {
-  if (all) return chapters;
-  return chapters.map((chapter) => ({ ...chapter, pages: chapter.pages.filter((page) => pictureOf(page.id)) })).filter((chapter) => chapter.pages.length > 0);
 }

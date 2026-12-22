@@ -4419,7 +4419,11 @@
   text-align: center;
 }
 
-/* A field: a dashed ring that gets its mark. */
+/*
+ * A field: a dashed ring that gets its mark. The empty ring is plainly seen, on screen and on paper (user feedback, 22
+ * December 2026: a thin ring in the sheet's light colour on white was hardly seen, while it is the chart's point): its
+ * line thick and a darker shade of the sheet's colour, half way to its ink, and its inside softly tinted with that colour.
+ */
 .rw-field {
   display: grid;
   place-items: center;
@@ -4434,9 +4438,9 @@
   place-items: center;
   width: 84cqmin;
   height: 84cqmin;
-  border: max(1.5px, 4cqmin) dashed var(--rw-main);
+  border: max(2.5px, 7cqmin) dashed color-mix(in srgb, var(--rw-main) 45%, var(--rw-ink));
   border-radius: 50%;
-  background: #fff;
+  background: color-mix(in srgb, var(--rw-main) 20%, #fff);
 }
 
 .rw-field.filled .rw-ring {

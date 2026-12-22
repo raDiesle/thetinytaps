@@ -1138,7 +1138,7 @@ export const LANGUAGE_STATUS: LanguageStatusRow[] = [
         files: [
           "src/lib/museum.ts",
           "src/components/TrophyMuseum.tsx",
-          "src/components/TrophySign.tsx",
+          "src/components/TrophyPlate.tsx",
           "src/components/trophyNames.ts",
           "src/pages/TrophyRoomPage.tsx",
         ],

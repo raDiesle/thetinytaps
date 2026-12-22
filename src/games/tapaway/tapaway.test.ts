@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { FIREWORK_KINDS, SURPRISE } from "@/games/letters/Surprises";
+import { FIREWORK_KINDS, SURPRISE, SURPRISE_KINDS } from "@/games/letters/Surprises";
+import { MAGIC_FIREWORKS, MAGIC_SURPRISES } from "./magic";
 import { freeSpot, type Placed } from "./place";
 import { SHAPES } from "./shapes";
 import {
@@ -17,6 +18,7 @@ import {
   SPARKLE_MS,
   SURPRISE_SHARE,
   TAP_AWAY_SURPRISES,
+  ENTRANCES,
 } from "./TapAwayPlay";
 
 const css = readFileSync(new URL("./tapaway.css", import.meta.url), "utf8");
@@ -55,7 +57,8 @@ describe("Tap Magic shows several things at once, yet never a storm", () => {
   // Phones must keep up: what moves is a small HTML layer moved by transform and opacity alone.
   test("its keyframes animate only transform and opacity", () => {
     for (const [, body] of css.matchAll(/@keyframes [\w-]+ \{([\s\S]*?)\n\}/g)) {
-      const props = [...body.matchAll(/^\s+([\w-]+):/gm)].map((m) => m[1]);
+      // A keyframe's own easing only times the move, it paints nothing.
+      const props = [...body.matchAll(/^\s+([\w-]+):/gm)].map((m) => m[1]).filter((p) => p !== "animation-timing-function");
       expect(
         props.every((p) => p === "transform" || p === "opacity"),
         props.join(),
@@ -85,7 +88,7 @@ describe("Tap Magic stays light and full of fireworks", () => {
 
   test("over half of its surprises are fireworks", () => {
     const bag = TAP_AWAY_SURPRISES.bag ?? [];
-    const fireworks = bag.filter((k) => (FIREWORK_KINDS as readonly string[]).includes(k)).length;
+    const fireworks = bag.filter((k) => (typeof k === "string" ? (FIREWORK_KINDS as readonly string[]).includes(k) : MAGIC_FIREWORKS.includes(k))).length;
     expect(fireworks / bag.length).toBeGreaterThan(0.5);
   });
 
@@ -124,4 +127,53 @@ describe("each new thing stands beside the others while there is room", () => {
       taken.push({ ...at, reach: 150 });
     }
   });
+});
+
+// User request, 22 December 2026: a letter brings a thing starting with it, shown as Frei tippen's picture but never
+// with its word written; and a run of presses stays exciting, each coming in another way than the one before.
+describe("letters bring their pictures, and each press comes in its own way", () => {
+  const play = readFileSync(new URL("./TapAwayPlay.tsx", import.meta.url), "utf8");
+
+  test("every way of coming has its own keyframes and class", () => {
+    expect(ENTRANCES.length).toBeGreaterThanOrEqual(5);
+    for (const enter of ENTRANCES.filter((e) => e !== "pop")) {
+      expect(css).toContain(`.tw-pop.tw-in-${enter} {`);
+      expect(css).toContain(`@keyframes tw-${enter} {`);
+    }
+  });
+
+  test("a letter's picture shows the thing, never its word", () => {
+    const peek = play.slice(play.indexOf("function Peek("), play.indexOf("function Counted("));
+    expect(peek).toContain("word.emoji");
+    expect(peek).not.toMatch(/word\.word|spelling/);
+  });
+});
+
+// Its own surprises (user request, 22 December 2026: „mehr Effekte … die anders aussehen“) come beside Frei tippen's.
+describe("its own surprises", () => {
+  const own = [...MAGIC_SURPRISES, ...MAGIC_FIREWORKS];
+
+  test("there are many, each with a name of its own", () => {
+    expect(own.length).toBeGreaterThanOrEqual(12);
+    const names = own.map((s) => s.name);
+    expect(new Set(names).size).toBe(names.length);
+    for (const name of names) expect(SURPRISE_KINDS as readonly string[]).not.toContain(name);
+  });
+
+  test("each comes in its bag and goes within the time of a surprise", () => {
+    for (const s of own) {
+      expect(TAP_AWAY_SURPRISES.bag).toContain(s);
+      expect(s.lifeMs).toBeGreaterThanOrEqual(2000);
+      expect(s.lifeMs).toBeLessThanOrEqual(3200);
+    }
+  });
+});
+
+// The shelf's poster plays a fresh bag shuffled in place, so its first surprise must be a firework and its count of
+// shuffle calls the bag's length – read from the tool's text, which loads Chrome's helpers.
+test("the poster's play knows the bag: a firework first, and its length", () => {
+  const bag = TAP_AWAY_SURPRISES.bag ?? [];
+  expect(FIREWORK_KINDS as readonly unknown[]).toContain(bag[0]);
+  const tool = readFileSync("tools/gameMoments.ts", "utf8");
+  expect(tool).toContain(`export const TAP_MAGIC_BAG = ${bag.length};`);
 });

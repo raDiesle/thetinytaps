@@ -161,8 +161,10 @@ export default {
 
   buchstaben: "Das große A mit einem roten Apfel und dem englischen Wort Apple",
   "buchstaben-2": "Das große B mit einem braunen Bären und dem englischen Wort Bear",
-  drauflos: "Aus Tasten werden Bilder: ein orangefarbenes B, eine blaue 4 mit gelben Herzen und ein Feuerwerk aus roten und gelben Punkten",
-  "drauflos-2": "Ein Kind tippt, und überall auf der Seite erscheinen bunte Buchstaben mit kleinen Funken",
+  drauflos:
+    "Aus Tasten werden Bilder: ein orangefarbenes B mit einem Bären daneben, eine blaue 4 mit vier Bananen rundherum und ein Feuerwerk aus roten und gelben Punkten",
+  "drauflos-2":
+    "Ein Kind tippt, und überall auf der Seite erscheinen bunte Buchstaben mit kleinen Funken, jeder mit einem Bild daneben: ein Pferd, ein Ei, ein Löwe",
 
   "du-waehlst": "Der Fuchs hat im Sandkasten einen roten Spielzeugtraktor, und der kleine Bär streckt mit einer Träne im Auge die Pfoten danach aus",
   "du-waehlst-2": "Der kleine Bär steht mit seinem Roller da und schaut grimmig, und der Fuchs sitzt stolz auf einem roten Fahrrad",

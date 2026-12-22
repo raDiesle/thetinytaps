@@ -35,6 +35,7 @@ import {
 //   bun run previews --video           the big pictures of the games the videos' outro shows (`VIDEO_GAMES`)
 //   bun run previews --pinnwand        the photos of the outro „Pinnwand“ that are no menu's picture (`PIN_PHOTOS`)
 //   bun run previews plakat            only the posters of the shelf's toys (`POSTERS`)
+//   bun run previews tagesplan         only a planner's chart as a first visit makes it (`PLANNERS`)
 //
 // Look at every new picture before committing it: a card whose game starts with a dark screen, a loading slip or a
 // story's first words gets a cut of its own in CUTS, or a later moment in WAIT.
@@ -89,6 +90,111 @@ const MENUS: Menu[] = [
   { path: "/wie-gehts-dir/", dir: "src/games/feelings/vorschau" },
   { path: "/alltagsgeschichten/", dir: "src/games/everyday/vorschau" },
 ];
+
+/**
+ * Menus whose cards are drawn live (`GameMode.art`: the Timer's pictures halfway through, `TimerCardArt`), by address:
+ * each card's drawing is cut from the menu itself into the folder, for the shelf's menu, which shows every level as a
+ * picture (SearchSheet.tsx, `trophyPictures.ts`; user request, 22 December 2026). The game's own menu keeps drawing them.
+ */
+const ART_MENUS: Record<string, string> = {
+  "/timer/": "src/games/timer/vorschau",
+};
+
+/** Pictures each drawn card of the menu at `path` (`ART_MENUS`) into `dir`, sharper than the window's own pixels. */
+async function pictureArtCards(cdp: Cdp, base: string, path: string, dir: string) {
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: SCREEN.width, height: SCREEN.height, deviceScaleFactor: 3, mobile: false });
+  try {
+    await open(cdp, `${base}${path}`);
+    await sleep(2500);
+    await evaluate(cdp, HIDE_OVERLAYS);
+    // The card's label, its video mark and the „zuletzt“ marker lie on the drawing; the picture is the drawing alone.
+    await evaluate(cdp, hideAlso(".game-card > .mode-tag, .game-card > .mode-video-mark, .game-card > .badge"));
+    mkdirSync(dir, { recursive: true });
+    for (const id of await cardIds(cdp)) {
+      const card = `document.querySelector('[data-mode="${id}"] .mode-art')`;
+      // Scrolled into sight at once (a smooth scroll moved it after its place was read), then measured.
+      await evaluate(cdp, `${card}?.scrollIntoView({ block: "center", behavior: "instant" }); true`);
+      await sleep(300);
+      const area = await evaluate<Area | null>(
+        cdp,
+        `(() => { const r = ${card}?.getBoundingClientRect(); return r && { x: r.x, y: r.y, width: r.width, height: r.height }; })()`,
+      );
+      if (!area) continue;
+      // Cut to 3 : 2 round its middle.
+      const height = Math.min(area.height, area.width / ASPECT);
+      const width = height * ASPECT;
+      const clip = { x: area.x + (area.width - width) / 2, y: area.y + (area.height - height) / 2, width, height, scale: 1 };
+      const shot = await cdp.send<{ data: string }>("Page.captureScreenshot", { format: "png", clip });
+      const file = join(dir, `${id}.webp`);
+      await sharp(Buffer.from(shot.data, "base64")).resize(SIZE.width, SIZE.height).webp({ quality: QUALITY }).toFile(file);
+      console.log(`  ${file}`);
+    }
+  } finally {
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: SCREEN.width, height: SCREEN.height, deviceScaleFactor: SCREEN.scale, mobile: false });
+  }
+}
+
+/**
+ * The planner's three parts as a first visit makes them (user request, 22 December 2026: „ein Bild jeweils von den
+ * default Planer“), by the file they go to in `BOOK_DIR`: nothing stored, the wizard's choice (`pick`, its title in
+ * German) taken and its steps gone through with what they offer, then the chart as it shows on the screen
+ * (`.rw-sheet`), whole. The shelf's menu shows them on the calendar's parts.
+ */
+const PLANNERS: Record<string, { href: string; pick?: string }> = {
+  tagesplan: { href: "/tagesplan/", pick: "Zeitplan" },
+  belohnungstafel: { href: "/belohnungstafel/", pick: "Belohnungstafel" },
+  "wie-lange-warten": { href: "/wie-lange-warten/" },
+};
+
+/** Pictures each planner of `PLANNERS` that `wanted` asks for, as a first visit makes it. */
+async function picturePlanners(cdp: Cdp, base: string, wanted: (text: string) => boolean) {
+  for (const [name, { href, pick }] of Object.entries(PLANNERS).filter(([name, { href }]) => wanted(`${name} ${href} ${BOOK_DIR}`))) {
+    console.log(`${href} (Planer)`);
+    await open(cdp, `${base}/`);
+    // A first visit: whatever an earlier picture stored goes (`tinytaps.planner.v1`, `tinytaps.rewards.v1`, …).
+    await evaluate(cdp, `Object.keys(localStorage).filter((k) => /rewards|planner/.test(k)).forEach((k) => localStorage.removeItem(k)); true`);
+    await open(cdp, `${base}${href}`);
+    await sleep(2000);
+    if (pick)
+      await evaluate(
+        cdp,
+        `[...document.querySelectorAll(".rw-option")].find((e) => e.querySelector(".rw-option-title")?.textContent.trim() === ${JSON.stringify(pick)})?.click(); true`,
+      );
+    // On to the chart's editor („?seite=bearbeiten“), where it shows as made.
+    for (let step = 0; step < 6 && !(await evaluate<boolean>(cdp, `/bearbeiten/.test(location.search)`)); step++) {
+      await sleep(800);
+      await evaluate(cdp, `document.querySelector(".rw-step-next")?.click(); true`);
+    }
+    await sleep(800);
+    await evaluate(cdp, `document.querySelector('[aria-label="Am Bildschirm"]')?.click(); true`);
+    await sleep(1500);
+    await evaluate(cdp, HIDE_OVERLAYS);
+    await sleep(150);
+    // The whole chart, widened or heightened to 3 : 2 round its middle – a cut of its busiest part lost its title or a side.
+    const area = await evaluate<Area | null>(
+      cdp,
+      `(() => { const r = document.querySelector(".rw-sheet")?.getBoundingClientRect(); return r && { x: r.x, y: r.y, width: r.width, height: r.height }; })()`,
+    );
+    if (!area) {
+      console.log(`  ${href}: no chart found, nothing pictured`);
+      continue;
+    }
+    const width = Math.max(area.width, area.height * ASPECT);
+    const height = width / ASPECT;
+    const x = Math.max(0, Math.min(area.x + (area.width - width) / 2, SCREEN.width - width));
+    const y = Math.max(0, Math.min(area.y + (area.height - height) / 2, SCREEN.height - height));
+    const shot = await cdp.send<{ data: string }>("Page.captureScreenshot", { format: "png", clip: { x, y, width, height, scale: 1 } });
+    if (shots) await Bun.write(join(shots, `components-${name}.png`), Buffer.from(shot.data, "base64"));
+    const file = join(BOOK_DIR, `${name}.webp`);
+    // A chart is busy with small pictures: its quality comes down until it is as light as every menu picture
+    // (`MAX_BYTES`, previews.test.ts), never the picture smaller.
+    const resized = sharp(Buffer.from(shot.data, "base64")).resize(SIZE.width, SIZE.height);
+    let bytes = await resized.clone().webp({ quality: QUALITY }).toBuffer();
+    for (let quality = QUALITY - 5; bytes.length >= MAX_BYTES && quality >= 40; quality -= 5) bytes = await resized.clone().webp({ quality }).toBuffer();
+    await Bun.write(file, bytes);
+    console.log(`  ${file}`);
+  }
+}
 
 /** The books whose table of contents gets pictures (`BookContents`), in `src/components/vorschau/<book id>.webp`. */
 const BOOKS = ["lebendige-welten", "gefuehle", "zuordnen", "buchstaben-zahlen"];
@@ -288,6 +394,8 @@ const ZOOMED = { smallest: 0.38, biggest: 0.6 };
 
 /** The webp's quality: low enough to stay under the size `previews.test.ts` allows a picture. */
 const QUALITY = 70;
+/** What a menu picture may weigh at most (previews.test.ts: twenty cards stay light on a phone). */
+const MAX_BYTES = 24_000;
 
 /**
  * Pictures what the window shows now into `file`: the cut CUTS says, or the busiest part of `area` (by default the
@@ -527,6 +635,10 @@ try {
     console.log(menu.path);
     await pictureMenu(cdp, site.url, menu);
   }
+  for (const [path, dir] of Object.entries(ART_MENUS).filter(([path, dir]) => menus && wanted(`${path} ${dir}`))) {
+    console.log(`${path} (gezeichnete Karten)`);
+    await pictureArtCards(cdp, site.url, path, dir);
+  }
   for (const [key, from] of Object.entries(SAME_AS).filter(([key, from]) => menus && wanted(`${key} ${from}`))) {
     const file = join(BOOK_DIR, `${key.split("/")[1]}.webp`);
     await Bun.write(file, Bun.file(from));
@@ -534,6 +646,7 @@ try {
   }
   if (menus) await pictureGirls(cdp, site.url, wanted);
   if (menus) await picturePosters(cdp, site.url, wanted);
+  if (menus) await picturePlanners(cdp, site.url, wanted);
 } finally {
   stop();
   site.stop();

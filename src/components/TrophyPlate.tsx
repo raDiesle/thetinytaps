@@ -6,19 +6,18 @@ import { MUSEUM_PATH, TROPHY_ROOM, useMuseumTrophies } from "@/lib/museum";
 import { preloadPage } from "@/lib/preloadPages";
 
 /*
- * The way from the bookshelf into the trophy room (user request, November 2026): a little wooden board in 3D with a big
- * golden cup on it, nailed with three nails in its corners into the bottom right corner of the picture books' lowest
- * compartment, at the end of the learning games' board, reaching left over the books spine out there. A little in the cup glints now and then, as a trophy does in a
- * game (user request, November 2026: the small cup in a doorway above the loudspeaker was hardly recognised). A tap
- * turns the eye to the right – the room's wall comes round with a door in it (MuseumDoorway) –, the door opens and one
- * walks in. Before the first trophy there is nothing behind it, so the sign isn't there either.
+ * The way from the bookshelf into the trophy room: a small brass plate with a cup on it, the last of the plates on the
+ * grown-ups' drawer under the shelf, at its far right beside the music's (RoomDrawer; user request, 22 December 2026:
+ * the wooden sign with a big golden cup nailed into the picture books' compartment, glinting now and then, caught the eye
+ * too much). A tap turns the eye to the right – the room's wall comes round with a door in it (MuseumDoorway) –, the door
+ * opens and one walks in. Before the first trophy there is nothing behind it, so the plate isn't there either.
  */
 
 /** How long the walk from the shelf into the trophy room takes; `museum-door-*` in bookshelf.css run exactly this long. */
 const DOORWAY_MS = 1900;
 
-/** The sign, the compartment's bottom right corner – its post at `left`, its floor at `top` – in px in the shelf; its width by the books' height (`--trophy-sign`). */
-export function TrophySign({ left, top }: { left: number; top: number }) {
+/** The plate on the drawer's front, alike to the language's and the music's (`.room-plate`), drawn in their ink. */
+export function TrophyPlate() {
   const t = useT();
   const navigate = useNavigate();
   const { search } = useLocation();
@@ -32,57 +31,50 @@ export function TrophySign({ left, top }: { left: number; top: number }) {
     <>
       <button
         type="button"
-        className="shelf-trophy-sign"
-        style={{ left, top }}
+        className="room-plate room-plate-trophies"
         aria-label={label}
         title={label}
-        onPointerDown={(e) => {
-          e.stopPropagation();
-          preloadPage(MUSEUM_PATH);
-        }}
+        onPointerDown={() => preloadPage(MUSEUM_PATH)}
         onClick={(e) => {
           e.currentTarget.blur();
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) navigate(to);
           else setWalking(true);
         }}
       >
-        <TrophyArt />
-        {/* Two glints on the cup, each a tiny layer of its own, so only they move and the svg is never painted again. */}
-        <span className="shelf-trophy-glint" aria-hidden>
-          <Glint />
-        </span>
-        <span className="shelf-trophy-glint" aria-hidden>
-          <Glint />
-        </span>
+        <svg viewBox="0 0 20 20" aria-hidden>
+          <path d="M6 3.5 H14 V7.5 C14 10.5 12.2 12.3 10 12.3 C7.8 12.3 6 10.5 6 7.5 Z" />
+          <path d="M6 5 H3.6 C3.6 8 4.8 9.2 6.6 9.4 M14 5 H16.4 C16.4 8 15.2 9.2 13.4 9.4" />
+          <path d="M10 12.3 V15 M6.8 16.5 H13.2 M8 15 H12 V16.5 H8 Z" />
+        </svg>
       </button>
       {walking && createPortal(<MuseumDoorway onInside={() => navigate(to)} />, document.body)}
     </>
   );
 }
 
-/** The sign's picture: a big golden cup with two handles and a star, on a wooden foot, a warm glow behind it. */
+/** The door plate's picture in the walk (MuseumDoorway): a big golden cup with two handles and a star, on a wooden foot, a warm glow behind it. */
 function TrophyArt() {
   return (
-    <svg className="shelf-trophy-sign-art" viewBox="0 0 48 52" aria-hidden>
+    <svg className="museum-doorway-cup" viewBox="0 0 48 52" aria-hidden>
       <defs>
-        <radialGradient id="trophy-sign-glow" cx="0.5" cy="0.42" r="0.5">
+        <radialGradient id="trophy-doorway-glow" cx="0.5" cy="0.42" r="0.5">
           <stop offset="0" stopColor="#ffe9a0" />
           <stop offset="1" stopColor="#ffe9a0" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="trophy-sign-gold" x1="0" x2="1">
+        <linearGradient id="trophy-doorway-gold" x1="0" x2="1">
           <stop offset="0" stopColor="#fff0a8" />
           <stop offset="0.35" stopColor="#f7c936" />
           <stop offset="0.75" stopColor="#e3a218" />
           <stop offset="1" stopColor="#b97a0c" />
         </linearGradient>
       </defs>
-      <ellipse cx="24" cy="22" rx="23" ry="21" fill="url(#trophy-sign-glow)" />
+      <ellipse cx="24" cy="22" rx="23" ry="21" fill="url(#trophy-doorway-glow)" />
       <g stroke="#6b3f08" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round">
         {/* Handles behind the bowl. */}
         <path d="M12 9.5 C3 9.5 3.5 22 13.5 23.5 M36 9.5 C45 9.5 44.5 22 34.5 23.5" fill="none" stroke="#6b3f08" strokeWidth="5" />
         <path d="M12 9.5 C3 9.5 3.5 22 13.5 23.5 M36 9.5 C45 9.5 44.5 22 34.5 23.5" fill="none" stroke="#f2bd2c" strokeWidth="2.4" />
         {/* Bowl, its rim, stem, knot and foot. */}
-        <path d="M10.5 7 H37.5 C37.5 22 32 29.5 24 30.5 C16 29.5 10.5 22 10.5 7 Z" fill="url(#trophy-sign-gold)" />
+        <path d="M10.5 7 H37.5 C37.5 22 32 29.5 24 30.5 C16 29.5 10.5 22 10.5 7 Z" fill="url(#trophy-doorway-gold)" />
         <ellipse cx="24" cy="7" rx="13.5" ry="2.2" fill="#ffe27a" />
         <path d="M21.5 30.3 H26.5 L27.4 36 H20.6 Z" fill="#e3a218" />
         <ellipse cx="24" cy="36.4" rx="5.2" ry="1.8" fill="#f7c936" />
@@ -99,15 +91,6 @@ function TrophyArt() {
       />
       <rect x="17" y="43.6" width="14" height="3.8" rx="0.8" fill="#f2c94c" stroke="#6b3f08" strokeWidth="0.7" />
       <path d="M14 10 C14 17 15.5 22.5 19 26.5" stroke="#fffbe6" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.85" />
-    </svg>
-  );
-}
-
-/** A glint: a four-pointed white star with a warm edge. */
-function Glint() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden>
-      <path d="M10 0 C10.8 7 13 9.2 20 10 C13 10.8 10.8 13 10 20 C9.2 13 7 10.8 0 10 C7 9.2 9.2 7 10 0 Z" fill="#fffef5" stroke="#ffd86b" strokeWidth="0.8" />
     </svg>
   );
 }

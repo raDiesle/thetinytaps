@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { type ComponentType, memo, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { PROD } from "@/lib/buildInfo";
 import { pick, shuffle } from "@/lib/random";
 import { playCroak, playGiggle, playHoot, playQuack, playTweet } from "@/lib/realSounds";
@@ -116,11 +116,37 @@ type Params =
   | { kind: "bubbles"; bubbles: { x: number; y: number; size: number; dx: number; dy: number; dur: number; delay: number }[] }
   | ArtParams
   | ToyParams
-  | CanvasParams;
+  | CanvasParams
+  | { kind: "own"; own: OwnSurprise; p: unknown };
 
-const isArt = (kind: SurpriseKind): kind is ArtKind => (ART_KINDS as readonly string[]).includes(kind);
-const isCanvas = (kind: SurpriseKind): kind is CanvasKind => (CANVAS_KINDS as readonly string[]).includes(kind);
-const isToy = (kind: SurpriseKind): kind is ToyKind => (TOY_KINDS as readonly string[]).includes(kind);
+/**
+ * A surprise of one game's own, drawn and sounded by that game, so the other games never load it: „Tippzauber“'s
+ * (`src/games/tapaway/magic/`). It plays by the same rules as every surprise – one thing at its spot, drawn by the
+ * app, moved only by transform and opacity (or one small canvas), gone within `lifeMs` – and comes from a game's
+ * `SurpriseLimits.bag` like the shared kinds.
+ */
+export interface OwnSurprise<P = unknown> {
+  /** Its name, unique among all surprises; the wrapper's `data-kind` and `__surprise("<name>")` in the dev server. */
+  name: string;
+  /** How long it stays, in ms: every animation of it ends within. */
+  lifeMs: number;
+  /** Draws this time's look (colours, which variant): everything random is decided here. */
+  params: (size: number) => P;
+  /** Draws it round its spot (0, 0); `size` is its size in px, also given to its CSS as `--s`. */
+  View: ComponentType<{ p: P; size: number }>;
+  /** Its sounds: the first at once, later ones through `later`, a second sound only when `extra` (spaced extras). */
+  sound: (p: P, later: (run: () => void, ms: number) => unknown, extra: boolean) => void;
+}
+
+/** One entry of a bag: a shared kind, or a game's own surprise. */
+export type BagEntry = SurpriseKind | OwnSurprise;
+
+/** Makes a game's own surprise from its typed parts: the engine hands `p` back only to that surprise's own parts. */
+export const ownSurprise = <P,>(surprise: OwnSurprise<P>) => surprise as unknown as OwnSurprise;
+
+const isArt = (kind: string): kind is ArtKind => (ART_KINDS as readonly string[]).includes(kind);
+const isCanvas = (kind: string): kind is CanvasKind => (CANVAS_KINDS as readonly string[]).includes(kind);
+const isToy = (kind: string): kind is ToyKind => (TOY_KINDS as readonly string[]).includes(kind);
 
 /** One surprise on screen: where (px in the layer), how big, and how it was drawn this time. */
 export type Surprise = { id: number; x: number; y: number; size: number } & Params;
@@ -309,15 +335,15 @@ export interface SurpriseLimits {
   gapMs: number;
   maxAtOnce: number;
   /** What one shuffled bag holds, a kind listed twice coming twice as often: every kind once by default. */
-  bag?: readonly SurpriseKind[];
+  bag?: readonly BagEntry[];
 }
 
 /**
  * A shuffled bag of `kinds` with no kind twice in a row, nor first when it was just shown (`last`): shuffled again
  * until it fits, which a bag with a few kinds twice or three times does within a few tries.
  */
-export function shuffledBag(kinds: readonly SurpriseKind[], last?: SurpriseKind): SurpriseKind[] {
-  const fits = (bag: readonly SurpriseKind[]) => bag[0] !== last && bag.every((k, i) => i === 0 || k !== bag[i - 1]);
+export function shuffledBag<K extends BagEntry>(kinds: readonly K[], last?: K): K[] {
+  const fits = (bag: readonly K[]) => bag[0] !== last && bag.every((k, i) => i === 0 || k !== bag[i - 1]);
   let bag = shuffle(kinds);
   for (let i = 0; i < 200 && !fits(bag); i++) bag = shuffle(kinds);
   return bag;
@@ -336,14 +362,14 @@ export function useSurprises(limits: SurpriseLimits = SURPRISE) {
   const { gapMs, maxAtOnce, bag: kinds = SURPRISE_KINDS } = limits;
   const gate = useMemo(() => spaced(gapMs), [gapMs]);
   const extras = useMemo(() => spaced(EXTRA_SOUND_GAP_MS), []);
-  const bag = useRef<SurpriseKind[]>([]);
-  const last = useRef<{ kind?: SurpriseKind; thing?: GiftToy; baby?: EggBaby }>({});
+  const bag = useRef<BagEntry[]>([]);
+  const last = useRef<{ kind?: BagEntry; thing?: GiftToy; baby?: EggBaby }>({});
   const nextId = useRef(0);
 
   /** The next kind from a shuffled bag; a new bag never starts with the kind just shown. */
   const nextKind = useCallback(() => {
     if (bag.current.length === 0) bag.current = shuffledBag(kinds, last.current.kind);
-    const kind = bag.current.shift() as SurpriseKind;
+    const kind = bag.current.shift() as BagEntry;
     last.current.kind = kind;
     return kind;
   }, [kinds]);
@@ -352,8 +378,15 @@ export function useSurprises(limits: SurpriseLimits = SURPRISE) {
     (x: number, y: number, size: number) => {
       if (store.current().length >= maxAtOnce || !gate.pass()) return false;
       const kind = nextKind();
-      const params = surpriseParams(kind, size);
       const extra = extras.pass();
+      if (typeof kind !== "string") {
+        const own = kind;
+        const p = own.params(size);
+        store.add({ id: nextId.current++, x, y, size, kind: "own", own, p }, own.lifeMs);
+        own.sound(p, later, extra);
+        return true;
+      }
+      const params = surpriseParams(kind, size);
       let babySound: (() => void) | undefined;
       if (params.kind === "gift") {
         while (params.thing === last.current.thing) params.thing = pick(GIFT_TOYS);
@@ -483,8 +516,10 @@ export function useSurprises(limits: SurpriseLimits = SURPRISE) {
   // For trying out one kind in the browser console: __surprise("comet"), then a key that opens a surprise.
   useEffect(() => {
     if (PROD) return;
-    Object.assign(window, { __surprise: (kind: SurpriseKind) => (bag.current = [kind]) });
-  }, []);
+    Object.assign(window, {
+      __surprise: (kind: string) => (bag.current = [kinds.find((k) => typeof k !== "string" && k.name === kind) ?? (kind as SurpriseKind)]),
+    });
+  }, [kinds]);
 
   return { surprises: store, spawn };
 }
@@ -504,11 +539,14 @@ export function SurpriseLayer({ surprises }: { surprises: SurpriseStore }) {
 /** CSS custom properties as a style. */
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
+/** A surprise's kind as named on its wrapper: a game's own surprise by its own name. */
+const kindName = (s: Surprise) => (s.kind === "own" ? s.own.name : s.kind);
+
 const SurpriseView = memo(function SurpriseView({ s }: { s: Surprise }) {
   return (
     // The kind is an attribute, never a class: a class „ft-<kind>“ is the animation of that kind's own drawing
     // (`.ft-snowflake`, `.ft-pinwheel`) and once moved the whole surprise with it (`surprises.test.ts`).
-    <div className="ft-at" data-kind={s.kind} style={vars({ left: `${s.x}px`, top: `${s.y}px`, "--s": `${s.size}px` })}>
+    <div className="ft-at" data-kind={kindName(s)} style={vars({ left: `${s.x}px`, top: `${s.y}px`, "--s": `${s.size}px` })}>
       {s.kind === "firework" && <Firework s={s} />}
       {s.kind === "gift" && <Gift s={s} />}
       {s.kind === "egg" && <Egg s={s} />}
@@ -518,6 +556,7 @@ const SurpriseView = memo(function SurpriseView({ s }: { s: Surprise }) {
       {isArt(s.kind) && <ArtView s={s as ArtParams} size={s.size} />}
       {isToy(s.kind) && <ToyView s={s as ToyParams} />}
       {isCanvas(s.kind) && <CanvasArt s={s as CanvasParams} size={s.size} />}
+      {s.kind === "own" && <s.own.View p={s.p} size={s.size} />}
     </div>
   );
 });

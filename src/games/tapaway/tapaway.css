@@ -33,7 +33,7 @@
   pointer-events: none;
 }
 
-/* A glyph or shape: pops in, stays, then floats up and fades – within `POP_MS` (`--life`). */
+/* A glyph or shape: comes in its own way (`ENTRANCES`, `tw-in-<name>`), stays, then goes – within `POP_MS` (`--life`). */
 .tw-pop {
   position: absolute;
   display: grid;
@@ -42,12 +42,35 @@
   animation: tw-pop var(--life) ease-out both;
 }
 
+.tw-pop.tw-in-drop {
+  animation-name: tw-drop;
+}
+
+.tw-pop.tw-in-spin {
+  animation-name: tw-spin;
+}
+
+.tw-pop.tw-in-swing {
+  transform-origin: 50% -30%;
+  animation-name: tw-swing;
+  animation-timing-function: ease-in-out;
+}
+
+.tw-pop.tw-in-jelly {
+  transform-origin: 50% 90%;
+  animation-name: tw-jelly;
+}
+
+.tw-pop.tw-in-rise {
+  animation-name: tw-rise;
+}
+
 .tw-pop > svg {
   width: 100%;
   height: 100%;
 }
 
-.tw-glyph > span {
+.tw-glyph-text {
   font-family: var(--font-rounded);
   font-weight: 700;
   line-height: 1;
@@ -95,15 +118,60 @@
   }
 }
 
-/* A digit's shapes round its number: each pops in a moment after the one before, so they can be counted. */
-.tw-thing {
+/* A letter's picture: the thing starting with it peeks out from behind the letter on its side (`--side`), then gives
+   one little wiggle – Frei tippen's pictures, never their word (user request, 22 December 2026). */
+.tw-peek {
   position: absolute;
-  animation: tw-thing 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4) var(--delay) both;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-emoji);
+  line-height: 1;
+  animation:
+    tw-peek 0.45s cubic-bezier(0.3, 0.7, 0.4, 1.3) 0.22s both,
+    tw-peek-wiggle 0.7s ease-in-out 0.75s;
 }
 
-.tw-thing > svg {
+.tw-peek > img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
+}
+
+@keyframes tw-peek {
+  from {
+    transform: translateX(calc(var(--side) * -70%)) scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes tw-peek-wiggle {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-12deg) scale(1.08);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+  75% {
+    transform: rotate(-5deg);
+  }
+}
+
+/* A digit's things round its number: each pops in a moment after the one before, so they can be counted. */
+.tw-thing {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-emoji);
+  line-height: 1;
+  animation: tw-thing 0.35s cubic-bezier(0.3, 0.7, 0.4, 1.4) var(--delay) both;
 }
 
 @keyframes tw-thing {
@@ -133,6 +201,148 @@
   }
   100% {
     transform: translateY(-40%) scale(0.85) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* Dropping in from above, landing squashed and bouncing once, then falling on out of the page. */
+@keyframes tw-drop {
+  0% {
+    transform: translateY(-140%) rotate(var(--turn));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+  12% {
+    transform: translateY(0) scale(1.18, 0.78) rotate(var(--turn));
+    opacity: 1;
+  }
+  18% {
+    transform: translateY(-16%) scale(0.94, 1.06) rotate(var(--turn));
+  }
+  24% {
+    transform: translateY(0) scale(1) rotate(var(--turn));
+  }
+  72% {
+    transform: translateY(0) scale(1) rotate(var(--turn));
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(60%) scale(0.7) rotate(calc(var(--turn) * 3));
+    opacity: 0;
+  }
+}
+
+/* Spinning in from nothing like a top, and spinning away again. */
+@keyframes tw-spin {
+  0% {
+    transform: rotate(-540deg) scale(0);
+    opacity: 0;
+  }
+  20% {
+    transform: rotate(calc(var(--turn) + 8deg)) scale(1.08);
+    opacity: 1;
+  }
+  27% {
+    transform: rotate(var(--turn)) scale(1);
+  }
+  70% {
+    transform: rotate(var(--turn)) scale(1);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: rotate(calc(var(--turn) + 360deg)) scale(0.1);
+    opacity: 0;
+  }
+}
+
+/* Swinging in on a string from above like a pendulum, swaying out, and swinging away. */
+@keyframes tw-swing {
+  0% {
+    transform: rotate(80deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  14% {
+    transform: rotate(-28deg);
+  }
+  21% {
+    transform: rotate(14deg);
+  }
+  28% {
+    transform: rotate(-6deg);
+  }
+  34% {
+    transform: rotate(var(--turn));
+  }
+  72% {
+    transform: rotate(var(--turn));
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-80deg);
+    opacity: 0;
+  }
+}
+
+/* Wobbling up like a jelly from its foot, and squashed flat at the end. */
+@keyframes tw-jelly {
+  0% {
+    transform: scale(0.1, 0);
+    opacity: 0;
+  }
+  9% {
+    transform: scale(1.3, 0.7) rotate(var(--turn));
+    opacity: 1;
+  }
+  15% {
+    transform: scale(0.8, 1.25) rotate(var(--turn));
+  }
+  21% {
+    transform: scale(1.12, 0.9) rotate(var(--turn));
+  }
+  27% {
+    transform: scale(0.96, 1.04) rotate(var(--turn));
+  }
+  32% {
+    transform: scale(1) rotate(var(--turn));
+  }
+  72% {
+    transform: scale(1) rotate(var(--turn));
+    opacity: 1;
+  }
+  82% {
+    transform: scale(0.85, 1.2) rotate(var(--turn));
+  }
+  100% {
+    transform: scale(1.5, 0) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+/* Rising up from below with a little sway, and floating on up and away like a balloon. */
+@keyframes tw-rise {
+  0% {
+    transform: translateY(130%) scale(0.6) rotate(calc(var(--turn) * -2));
+    opacity: 0;
+  }
+  16% {
+    transform: translateY(-10%) scale(1.04) rotate(calc(var(--turn) * 1.5));
+    opacity: 1;
+  }
+  24% {
+    transform: translateY(0) scale(1) rotate(var(--turn));
+  }
+  70% {
+    transform: translateY(0) scale(1) rotate(var(--turn));
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(-80%) scale(1.15) rotate(calc(var(--turn) * -1));
     opacity: 0;
   }
 }
@@ -169,7 +379,8 @@
     display: none;
   }
 
-  .tw-thing {
+  .tw-thing,
+  .tw-peek {
     animation: none;
   }
 }

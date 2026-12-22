@@ -159,7 +159,7 @@ test("the mandala's outer ring fits inside its svg box", () => {
 test("a surprise's wrapper carries its kind as an attribute, never as a class its drawing animates", () => {
   const source = readFileSync("src/games/letters/Surprises.tsx", "utf8");
   expect(source).not.toMatch(/ft-\$\{s\.kind\}/);
-  expect(source).toMatch(/className="ft-at" data-kind=\{s\.kind\}/);
+  expect(source).toMatch(/className="ft-at" data-kind=\{kindName\(s\)\}/);
 });
 
 test("every kind is either drawn in the stylesheet or on a canvas", () => {
@@ -207,7 +207,7 @@ test("a bag with kinds listed several times never brings one twice in a row", ()
   const kinds = [...SURPRISE_KINDS, ...FIREWORK_KINDS, ...FIREWORK_KINDS];
   let last: Kind | undefined = "firework";
   for (let i = 0; i < 50; i++) {
-    const bag = shuffledBag(kinds, last);
+    const bag: Kind[] = shuffledBag(kinds, last);
     expect(bag.length).toBe(kinds.length);
     expect(bag[0]).not.toBe(last);
     for (let k = 1; k < bag.length; k++) expect(bag[k]).not.toBe(bag[k - 1]);

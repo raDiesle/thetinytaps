@@ -9,6 +9,7 @@ import everyday from "../games/everyday/vorschau/*.webp?glob";
 import feelings from "../games/feelings/vorschau/*.webp?glob";
 import marbles from "../games/marbles/vorschau/*.webp?glob";
 import scenes from "../games/scenes/vorschau/*.webp?glob";
+import timer from "../games/timer/vorschau/*.webp?glob";
 import shelfPictures from "./bilder/*.webp?glob";
 import books from "./vorschau/*.webp?glob";
 import booksGirl from "./vorschau-maedchen/*.webp?glob";
@@ -28,6 +29,8 @@ const LEVELS: Record<string, Record<string, string>> = {
   "/gefuehle/": feelings,
   "/wie-gehts-dir/": feelings,
   "/alltagsgeschichten/": everyday,
+  // The Timer draws its cards live; these are cut from them for the shelf's menu and the trophies (`ART_MENUS`).
+  "/timer/": timer,
 };
 
 /** The girl's versions of those cuts, where the game draws the child (`vorschau-maedchen/`, `forFigure`). */

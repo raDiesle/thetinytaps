@@ -71,9 +71,10 @@ test("a story opens on its first page, and the corner leads back to the choice",
 // User request, 22 November 2026: „Abstillen“ is one book whose first page chooses its story, and that choice shows
 // only how many pictures each story has, about how long it takes and where it starts – no chapter numbers any more.
 test("the book Abstillen opens on the choice of its stories, each with its pictures, minutes and start slips", () => {
-  const book = readFileSync("src/games/milkchain/MilkChainGame.tsx", "utf8");
+  // The book's stories stand in book.ts, which the shelf's menu reads too (partFacts.ts); the game only shows it.
+  const book = readFileSync("src/games/milkchain/book.ts", "utf8");
   expect([...book.matchAll(/href: "([^"]+)"/g)].map((m) => m[1])).toEqual(["/abstillen/", "/abstillen/kurz/", "/abstillen/abschied/", "/abstillen/nachts/"]);
-  expect(book).toContain("<StoryBookGame book={BOOK} />");
+  expect(readFileSync("src/games/milkchain/MilkChainGame.tsx", "utf8")).toContain("<StoryBookGame book={BOOK} />");
   const choice = readFileSync("src/components/StoryChoice.tsx", "utf8");
   // Without a link to a page, nothing is open: the choice.
   expect(choice).toContain('return typeof opened?.page === "number" ? { story: here, page: opened.page, from } : undefined;');

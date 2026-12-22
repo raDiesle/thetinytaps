@@ -361,8 +361,8 @@ export const CATEGORIES: Category[] = [
   },
   {
     // „Tap Magic“ (user request, 24 November 2026): a toy for banging on keys, mouse or screen, in no book – it stands
-    // as its poster (`toy`) first on the picture books' board, at its left: at its right end the trophy sign hangs, which
-    // hid it.
+    // as its poster (`toy`) first on the picture books' board, at its left (at its right end the trophy sign hung until
+    // 22 December 2026 and hid it).
     id: "drauflos",
     emoji: "🎹",
     title: TAP_AWAY_TITLE,

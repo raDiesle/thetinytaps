@@ -5,7 +5,6 @@ import {
   type PointerEvent,
   type ReactNode,
   type RefObject,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,7 +14,7 @@ import { FullscreenButton } from "@/components/FullscreenButton";
 import { Logo } from "@/components/Logo";
 import { RoomSearch } from "@/components/SiteSearch";
 import { RoomDrawer, RoomNotes } from "@/components/RoomOptions";
-import { TrophySign } from "@/components/TrophySign";
+import { SIGN_SWING_MS, StoryTag } from "@/components/StoryTag";
 import { VideoMark } from "@/components/VideoMark";
 import { WhatsNew } from "@/components/WhatsNew";
 import { type WorldId, WorldCardScene } from "@/components/Worlds";
@@ -29,8 +28,8 @@ import { hasTouch } from "@/lib/device";
 import { useFigure } from "@/lib/common";
 import { type EnglishFirst, type Localized, type Texts, useT } from "@/lib/language";
 import { CALENDAR_TITLE, LEARNING_GAMES, READ_ALOUD_STORIES } from "@/lib/sharedTexts";
-import { afterPageMotion } from "@/lib/pageMotion";
 import { tripleTapSwitch } from "@/lib/pictureKey";
+import { useTimers } from "@/lib/timers";
 import { loadOnIntent, pageCodeSoon } from "@/lib/preloadPages";
 import { playChimeNote, playKnock } from "@/lib/sfx";
 import { BOOK_ASPECT, DAILY_TALL, planShelf, type ShelfCell, type ShelfLayout, type ShelfRect, toySpan, railUnder } from "@/lib/shelfLayout";
@@ -135,21 +134,6 @@ const LEAN_ROOM = 0.13;
 
 /** Each place's width in picture books' widths. */
 const spansFor = (upright: boolean) => PLACES.map((place) => (place[0].colour ? DAILY_SPAN : place[0].toy ? toySpan(upright) : 1));
-
-/**
- * The trophy sign's width for a board's books `bh` high, as `--trophy-sign` in bookshelf.css sets it: the room kept free
- * at the right end of the lowest board of picture books, where it is nailed into the corner (user request, 8 December
- * 2026: with the column of things gone, the books grew into the corner it had, and the sign lay over the last book). At
- * 0.4 of the books' height it is a small sign beside them, never a book's size (user request, 8 December 2026: at 0.56,
- * up to 124 px, it was too big); `TrophySign.test.ts` keeps it and the CSS alike.
- */
-const trophyKeep = (bh: number) => Math.min(90, Math.max(52, bh * 0.4));
-
-/** That room in picture books' widths (the sign's 0.4 over `BOOK_ASPECT`), kept beside the last picture book in the plan (`ShelfOptions.keep`). */
-const TROPHY_SPAN = 0.5;
-
-/** The room the plan keeps for the trophy sign: beside the last picture book, `TROPHY_SPAN` wide. */
-const trophyRoom = () => ({ place: PLACES.findLastIndex((place) => !place[0].colour && !place[0].toy), span: TROPHY_SPAN });
 
 /**
  * The room between two of the everyday helpers' books, in picture books' widths (`--daily-gap`): spread apart, each
@@ -322,7 +306,7 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
         mouse: !hasTouch(),
       };
       const spans = spansFor(upright);
-      setPlan({ layout: planShelf(width, height, spans, { ...options, keep: trophyRoom() }), roomWidth: width, spans, sign });
+      setPlan({ layout: planShelf(width, height, spans, options), roomWidth: width, spans, sign });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -396,24 +380,10 @@ export function Bookshelf({ secretProps, legal }: { secretProps: HTMLAttributes<
                * 2026): above the shelf it took a strip of the screen the books now have.
                */}
               <FullscreenButton className="shelf-fullscreen" />
-              {/*
-               * The way to the trophy room: a wooden sign nailed into the bottom right corner of the picture books'
-               * compartment, at the end of the learning games' board, reaching left into it (user requests, November and
-               * 8 December 2026).
-               */}
-              <TrophySign {...trophySignAt(layout)} />
               <div className="shelf-box" onPointerDown={nudge}>
                 <span className="shelf-back" />
                 {layout.cells.map((cell, i) => (
-                  <Compartment
-                    key={i}
-                    cell={cell}
-                    layout={layout}
-                    spans={plan.spans}
-                    seed={i * 5}
-                    label={labelOf(cell, layout)}
-                    keep={cell === trophyCellOf(layout) ? trophyKeep(cell.bh ?? layout.bookHeight) : 0}
-                  >
+                  <Compartment key={i} cell={cell} layout={layout} spans={plan.spans} seed={i * 5} label={labelOf(cell, layout)}>
                     {cell.books?.map((b) =>
                       PLACES[b][0].colour ? (
                         <DailyGroup key={PLACES[b][0].id} books={PLACES[b]} take={take} takeFrom={takeFrom} />
@@ -561,11 +531,11 @@ let lastSort: StorySort | undefined;
  * „All Stories“ (`Game.stack`, user request, 8 December 2026: chosen from six drafts, after a crate with the one book;
  * „More Stories“ until 21 December 2026): a stack of books lying flat, one for each sort of the everyday stories
  * (`SORTS`), its short name across its spine on a paper label in one line (`SORT_SPINES`), all in the stories' cloth, and
- * „All Stories“ in two lines on a big sunny yellow tag taped on top (`TagLines`; user choice of four drafts, 21 December
- * 2026: the small cream tag was hardly seen). Once the shelf lies still (`data-light`) a soft light wanders slowly round
- * the tag's edge, now and then – besides the trophy sign's glints the one thing on the shelf that moves by itself (user
- * decision, 21 December 2026, so grown-ups find all the stories; a glow lighting up twice with a glint on its corner,
- * the first try, blinked too much, user feedback the same day). A tap on a book takes
+ * „All Stories“ on a plum-painted wooden sign hanging over it (`StoryTag`; user choice of four drafts, 22 December 2026:
+ * the yellow tag before it matched none of the stories' plum). A ladybug walks about on the sign now and then – the one
+ * thing on the shelf that moves by itself (user decisions, 21 and 22 December 2026, so
+ * grown-ups find all the stories; a light running round the tag's edge came first) –, and a tap sets the sign swinging
+ * before the pile's top book flies (`SIGN_SWING_MS`). A tap on a book takes
  * it out – it stands up as it lifts (`data-lying` in bookTravel.ts) and flies as the stories' book – and opens the game
  * at that sort's cards (`openSort`). A tap on the tag takes the pile's top book and opens the stories' own menu at its
  * top, with every sort and story in their groups – never the shelf's menu (`RoomSearch`), whose map it opened until 21
@@ -583,15 +553,14 @@ function ShelfStack({
   const t = useT();
   const back = lastSort ?? STACK_SORTS[0];
   const tag = t(book.spineTitle ?? book.title);
-  const [light, setLight] = useState(false);
-  // Its light waits until the shelf lies still: nothing moves while a book flies back into its gap.
-  useEffect(() => afterPageMotion(() => setLight(true)), []);
+  const [picked, setPicked] = useState(false);
+  const { later } = useTimers();
   return (
     <span className="shelf-story-stack" style={{ "--spines": STACK_SPINES, "--count": STACK_SORTS.length } as CSSProperties}>
       <button
         type="button"
         className="shelf-story-tag"
-        data-light={light || undefined}
+        data-picked={picked || undefined}
         title={tag}
         data-tap
         {...loadOnIntent(book.href)}
@@ -599,11 +568,15 @@ function ShelfStack({
           // The top book, right under the tag, flies – and is the one the way back puts on the pile again.
           const top = e.currentTarget.parentElement?.querySelector<HTMLElement>(".shelf-story-book");
           if (!top) return;
+          if (picked) return;
           lastSort = STACK_SORTS[0];
-          takeFrom(book, top);
+          // The sign swings on its cords first and its ladybug flies off – the tap's own answer – then the book flies.
+          setPicked(true);
+          // It stays picked until the page goes: the shelf is drawn anew when the book is put back.
+          later(() => takeFrom(book, top), SIGN_SWING_MS);
         }}
       >
-        <TagLines text={tag} />
+        <StoryTag text={tag} picked={picked} />
       </button>
       {STACK_SORTS.map((sort, i) => {
         const name = t(SORT_SPINES[sort]);
@@ -649,30 +622,6 @@ function ShelfStack({
           </Link>
         );
       })}
-    </span>
-  );
-}
-
-/**
- * The stack's paper tag, its name in two lines (user request, 8 December 2026: „Mehr Stories“, now „Alle Stories“, in two lines): broken at
- * its first space, or, in a language written without spaces (Chinese), after half its letters.
- */
-function TagLines({ text }: { text: string }) {
-  const letters = [...text];
-  const at = text.indexOf(" ");
-  const half = Math.ceil(letters.length / 2);
-  const lines = at > 0 ? [text.slice(0, at), text.slice(at + 1)] : [letters.slice(0, half).join(""), letters.slice(half).join("")];
-  return (
-    <span className="shelf-story-tag-paper" style={{ "--len": Math.max(...lines.map((line) => [...line].length)) } as CSSProperties}>
-      {lines.map((line) => (
-        <span key={line}>{line}</span>
-      ))}
-      {/* The light wandering round its edge: one track across, one up and down, the light itself riding on both. */}
-      <span className="shelf-story-trail" aria-hidden>
-        <span className="shelf-story-trail-y">
-          <span className="shelf-story-trail-light" />
-        </span>
-      </span>
     </span>
   );
 }
@@ -924,8 +873,8 @@ function GroupSign({ name, group, board, style }: { name: string; group: ShelfGr
 }
 
 /** The rail of a group's sign under a compartment's picture books, a toy among them left out (`railUnder`). */
-function groupWidth(cell: ShelfCell, bh: number, spans: number[], gap: number, keep: number): CSSProperties {
-  return railUnder(cell, bh, spans, (b) => Boolean(PLACES[b][0].toy), gap, keep);
+function groupWidth(cell: ShelfCell, bh: number, spans: number[], gap: number): CSSProperties {
+  return railUnder(cell, bh, spans, (b) => Boolean(PLACES[b][0].toy), gap);
 }
 
 /**
@@ -937,21 +886,6 @@ function labelOf(cell: ShelfCell, layout: ShelfLayout): Localized | undefined {
   const all = layout.cells.reduce((sum, c) => sum + pictureBooks(c), 0);
   const own = pictureBooks(cell);
   return own > 0 && own === cell.books?.length && own === all ? LEARNING_GAMES : undefined;
-}
-
-/**
- * Where the trophy room's sign is nailed on: the bottom right corner of the lowest compartment holding picture books, at
- * the end of the learning games' board, reaching left into it.
- */
-function trophySignAt(layout: ShelfLayout): { left: number; top: number } {
-  const cell = trophyCellOf(layout);
-  return { left: cell.x + cell.w, top: cell.y + cell.h };
-}
-
-/** The compartment the trophy sign is nailed into: the lowest holding picture books (the rightmost of them). */
-function trophyCellOf(layout: ShelfLayout): ShelfCell {
-  const pictureBooks = layout.cells.filter((cell) => cell.books?.some((b) => !PLACES[b][0].colour));
-  return pictureBooks.sort((a, b) => b.y - a.y || b.x - a.x)[0] ?? layout.cells[layout.cells.length - 1];
 }
 
 /**
@@ -990,7 +924,6 @@ function Compartment({
   spans,
   seed,
   label,
-  keep,
   children,
 }: {
   cell: ShelfCell;
@@ -998,8 +931,6 @@ function Compartment({
   spans: number[];
   seed: number;
   label?: Localized;
-  /** Room kept free at the board's right end, in px (the trophy sign's corner). */
-  keep: number;
   children?: ReactNode;
 }) {
   const t = useT();
@@ -1018,23 +949,19 @@ function Compartment({
   } as CSSProperties;
   // The everyday helpers begin their board at its far left, under the sign (a visitor looks at the left first).
   const leads = cell.books?.[0] !== undefined && Boolean(PLACES[cell.books[0]][0].colour);
-  const ends = cell.books ? endsFor(cell, bh, spans, leads, layout.gap, keep) : undefined;
+  const ends = cell.books ? endsFor(cell, bh, spans, leads, layout.gap) : undefined;
   // The stack of books lying flat goes to one end, the left in one compartment, the right in the next.
   const stackLeft = !leads && seed % 2 === 0;
   return (
     <div className="shelf-cell" style={style}>
       <span className="shelf-cell-shade" />
-      {cell.books && <BooksLight cell={cell} bh={bh} spans={spans} leads={leads} gap={layout.gap} keep={keep} />}
+      {cell.books && <BooksLight cell={cell} bh={bh} spans={spans} leads={leads} gap={layout.gap} />}
       <span className="shelf-wall left" />
       <span className="shelf-wall right" />
       <span className="shelf-cell-ceiling" />
       <span className="shelf-cell-floor" />
       {ends && (
-        <div
-          className="shelf-row"
-          data-leads={leads || undefined}
-          style={{ ...(ends.grow && { "--grow": `${ends.grow}px` }), ...(keep && { "--keep": `${keep}px` }) } as CSSProperties}
-        >
+        <div className="shelf-row" data-leads={leads || undefined} style={{ ...(ends.grow && { "--grow": `${ends.grow}px` }) } as CSSProperties}>
           <span className="shelf-end">
             {ends.stack > 0 && stackLeft && <Stack seed={seed} />}
             <Spines count={stackLeft ? ends.left - ends.stack : ends.left} seed={seed} />
@@ -1046,7 +973,7 @@ function Compartment({
           </span>
         </div>
       )}
-      {label && cell.books && <GroupSign name={t(label)} group="learning" board style={groupWidth(cell, bh, spans, layout.gap, keep)} />}
+      {label && cell.books && <GroupSign name={t(label)} group="learning" board style={groupWidth(cell, bh, spans, layout.gap)} />}
     </div>
   );
 }
@@ -1056,11 +983,11 @@ function Compartment({
  * the books only filling the shelf stand in its shadow (user decision, November 2026). Where the everyday helpers begin
  * the board at its far left (`leads`), it lies there too. Still: it never moves.
  */
-function BooksLight({ cell, bh, spans, leads, gap, keep }: { cell: ShelfCell; bh: number; spans: number[]; leads: boolean; gap: number; keep: number }) {
+function BooksLight({ cell, bh, spans, leads, gap }: { cell: ShelfCell; bh: number; spans: number[]; leads: boolean; gap: number }) {
   const books = cell.books ?? [];
   const span = books.reduce((sum, b) => sum + spans[b], 0);
   const width = span * bh * BOOK_ASPECT + (books.length + 1) * gap * bh;
-  return <span className="shelf-light" style={{ left: leads ? 2 : (cell.w - keep - width) / 2, width }} />;
+  return <span className="shelf-light" style={{ left: leads ? 2 : (cell.w - width) / 2, width }} />;
 }
 
 /**
@@ -1070,7 +997,7 @@ function BooksLight({ cell, bh, spans, leads, gap, keep }: { cell: ShelfCell; bh
  * first among them grows by the room it may still take (`grow`, `--grow`: up to `CALENDAR_WIDE` of its height and the
  * room before the left wall), and only what is left goes to books filling the shelf.
  */
-function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean, gap: number, keep: number) {
+function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean, gap: number) {
   const n = cell.books?.length ?? 0;
   const span = (cell.books ?? []).reduce((sum, b) => sum + spans[b], 0);
   const room = cell.w - span * bh * BOOK_ASPECT - (n + 1) * gap * bh - 4;
@@ -1079,8 +1006,8 @@ function endsFor(cell: ShelfCell, bh: number, spans: number[], leads: boolean, g
   const tall = Math.min(cell.h * 0.9, bh * DAILY_TALL) * 0.97;
   const grow = calendar ? Math.max(0, Math.min(room, tall * (CALENDAR_WIDE + 0.12) - CALENDAR_SPINES * DAILY_SPINE * bh * BOOK_ASPECT)) : 0;
   const free = room - grow;
-  // The left end's share: half of what is free besides the room kept at the right end (`keep`).
-  const end = leads ? 0 : Math.max(0, free - keep) / 2;
+  // The left end's share: half of what is free.
+  const end = leads ? 0 : free / 2;
   // The widest spine's room, so that they never reach past the wall.
   const spine = bh * 0.17 + 1;
   const count = (space: number) => Math.max(0, Math.min(24, Math.floor(space / spine)));
