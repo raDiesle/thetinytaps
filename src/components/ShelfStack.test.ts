@@ -15,8 +15,8 @@ test("the pile of everyday stories is called „All Stories“", () => {
   expect(stack?.spine?.de).toBe("Alle Stories");
 });
 
-// Its tag is the second thing on the shelf allowed to move by itself, beside the trophy sign's glints (user decision,
-// 21 December 2026): a soft light wandering slowly round its edge, then resting – never a glow lighting up the whole tag
+// Its tag is the one thing on the shelf allowed to move by itself (user decision, 21 December 2026; the trophy sign's
+// glints beside it went with the sign, 22 December 2026): a soft light wandering slowly round its edge, then resting – never a glow lighting up the whole tag
 // or a glint flashing, which blinked too much (user feedback, 21 December 2026). Each of its parts is a layer of its own
 // moved only by opacity and transform, so a phone never paints the tag or the shelf again – and only once the shelf lies
 // still, never while a book flies.

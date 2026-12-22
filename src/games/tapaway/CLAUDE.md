@@ -62,8 +62,8 @@ never a name about the keyboard alone, nor search titles only about it.
   times before and after a change, and compare the averages.
 - Everything that moves is a small HTML layer animated by `transform` and `opacity` (`tapaway.css`, prefix `tw-`).
 - It is a category of its own with `toy: "poster"` in `games.ts` (no cover, no world, no book travel): the shelf draws
-  it as `ShelfToy` in `Bookshelf.tsx`, first on the picture books' board (the trophy sign hangs at its right end and hid
-  it there), `toySpan` picture books wide: `TOY_SPAN` on an upright shelf, where the picture books keep at least 85 % of
+  it as `ShelfToy` in `Bookshelf.tsx`, first on the picture books' board (the trophy sign that hung at its right end until
+  22 December 2026 hid it there), `toySpan` picture books wide: `TOY_SPAN` on an upright shelf, where the picture books keep at least 85 % of
   their size, and `WIDE_TOY_SPAN`, a whole book's place, on a wide one, where they keep 80 % of their size
   (`shelfLayout.test.ts`; user request, 29 November 2026: the poster was small with half its compartment empty above
   it, and only its width bounds it). The books never grow taller to fill that room: they looked odd so (same day).

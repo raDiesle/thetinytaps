@@ -344,16 +344,6 @@ test("the ring calendar stands first at the left wall turned right, its stand to
   expect(rule(".shelf-calendar-star")).toContain("left: 50%");
 });
 
-// The trophy sign's room beside the last picture book (`ShelfOptions.keep`) sizes that board's books, but never moves a
-// picture book up to the helpers: counted into its width, it once turned „wide“ and „Lernspiele“ lost its sign
-// (8 December 2026).
-test.each(ROOMS)("room kept beside a picture book leaves every book on its board, in a %i × %i room", (width, height) => {
-  const spans = homeIn(width, height);
-  const plain = planShelf(width, height, spans, OPTIONS(height));
-  const kept = planShelf(width, height, spans, { ...OPTIONS(height), keep: { place: 4, span: 0.7 } });
-  expect(kept.cells.map((cell) => cell.books ?? [])).toEqual(plain.cells.map((cell) => cell.books ?? []));
-});
-
 // The poster hangs at the far left of the back panel (user request, 17 December 2026): its tape, 0.15 of its width past
 // the paper, stays clear of the wall, and its paper below the group sign hanging from the board above.
 test("the toy's poster hangs at the far left, its tape clear of the wall, its paper clear of the group sign", () => {

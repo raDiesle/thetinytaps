@@ -625,8 +625,8 @@
 }
 
 /*
- * Its light (user decision, 21 December 2026: the one thing on the shelf besides the trophy sign's glints that moves by
- * itself): once the shelf lies still (`data-light`), a soft warm light wanders slowly once round the tag's edge, then
+ * Its light (user decision, 21 December 2026: the one thing on the shelf that moves by itself, since the trophy sign's
+ * glints went with the sign on 22 December 2026): once the shelf lies still (`data-light`), a soft warm light wanders slowly once round the tag's edge, then
  * rests – like light running along a frame, never a glow lighting up the whole tag or a glint flashing (that first try
  * blinked too much, user feedback the same day). It rides on two tracks as big as the tag, one moving it across and one
  * up and down (`translate` in % of their own size, the tag's), so it goes round any tag in any language; all three are
